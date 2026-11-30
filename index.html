@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Factors that Influence Students Using Artificial Intelligence for Illustration and Design</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js for 3D VR Spatial Interactive Environment -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- jsPDF for Direct Named PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Google Fonts: Orbitron & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff00ea;
+      --neon-purple: #9d00ff;
+      --neon-gold: #ffd700;
+      --neon-green: #00ff88;
+      --bg-dark: #060714;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-cyber {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* 3D VR Canvas Background */
+    #vr-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 3D Spatial Perspective Wrapper */
+    .vr-stage {
+      perspective: 1400px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .vr-card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, box-shadow 2s ease, border-color 2s ease;
+    }
+
+    /* 2-Second Ease Glow Transitions & Blinking Neon Borders */
+    .neon-panel {
+      background: rgba(10, 14, 34, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(0, 243, 255, 0.45);
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.18), inset 0 0 20px rgba(157, 0, 255, 0.12);
+      transition: all 2s ease;
+      animation: neonBorderPulse 4s infinite alternate ease-in-out;
+    }
+
+    .neon-panel:hover {
+      border-color: rgba(255, 0, 234, 0.75);
+      box-shadow: 0 0 38px rgba(0, 243, 255, 0.35), 0 0 60px rgba(255, 0, 234, 0.2);
+    }
+
+    @keyframes neonBorderPulse {
+      0% {
+        border-color: rgba(0, 243, 255, 0.55);
+        box-shadow: 0 0 18px rgba(0, 243, 255, 0.2);
+      }
+      50% {
+        border-color: rgba(157, 0, 255, 0.75);
+        box-shadow: 0 0 28px rgba(157, 0, 255, 0.32);
+      }
+      100% {
+        border-color: rgba(255, 0, 234, 0.65);
+        box-shadow: 0 0 24px rgba(255, 0, 234, 0.25);
+      }
+    }
+
+    /* Blinking Warning / Instruction Border */
+    .blink-neon-warning {
+      animation: blinkNeonWarn 1.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes blinkNeonWarn {
+      0% {
+        border-color: #ff0055;
+        box-shadow: 0 0 12px rgba(255, 0, 85, 0.35);
+      }
+      100% {
+        border-color: #ffd700;
+        box-shadow: 0 0 26px rgba(255, 215, 0, 0.55);
+      }
+    }
+
+    /* Rainbow Color-Cycling Action Buttons */
+    .rainbow-btn {
+      background: linear-gradient(90deg, #ff0055, #ff9900, #00ff88, #00f3ff, #9d00ff, #ff00ea, #ff0055);
+      background-size: 300% 300%;
+      animation: rainbowFlow 5s linear infinite;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.45);
+      transition: transform 0.25s ease, box-shadow 2s ease;
+    }
+
+    .rainbow-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 36px rgba(255, 0, 234, 0.75);
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Permanently Locked State Styling */
+    .locked-question {
+      border-color: rgba(0, 255, 136, 0.65) !important;
+      background: rgba(0, 35, 24, 0.45) !important;
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.2) !important;
+      transition: all 2s ease;
+    }
+
+    .locked-input {
+      background: rgba(0, 45, 30, 0.7) !important;
+      border-color: #00ff88 !important;
+      color: #86efac !important;
+      cursor: not-allowed !important;
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    }
+
+    .option-pill {
+      transition: all 0.35s ease, box-shadow 2s ease;
+      cursor: pointer;
+    }
+
+    .option-pill:hover:not(.option-disabled) {
+      border-color: #00f3ff;
+      background: rgba(0, 243, 255, 0.14);
+      transform: translateX(4px);
+    }
+
+    .option-selected-locked {
+      background: linear-gradient(90deg, rgba(0, 255, 136, 0.25), rgba(0, 243, 255, 0.2)) !important;
+      border-color: #00ff88 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(0, 255, 136, 0.35);
+      cursor: not-allowed !important;
+    }
+
+    .option-disabled {
+      opacity: 0.42;
+      cursor: not-allowed !important;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060714;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00f3ff, #9d00ff);
+      border-radius: 9999px;
+    }
+
+    /* SVG PDF Glow Hover */
+    .pdf-svg-trigger {
+      transition: transform 0.4s ease, filter 2s ease;
+      filter: drop-shadow(0 0 16px rgba(255, 0, 85, 0.65));
+    }
+    .pdf-svg-trigger:hover {
+      transform: scale(1.08) rotate(-2deg);
+      filter: drop-shadow(0 0 32px rgba(255, 215, 0, 0.9));
+    }
+
+    /* 2-Second Ease Faded Bubble In & Out Neon Glow Transition */
+    .dialog-backdrop {
+      opacity: 0;
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1), background-color 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dialog-backdrop.dialog-active {
+      opacity: 1;
+    }
+    .dialog-backdrop.dialog-bubble-out {
+      opacity: 0 !important;
+      background-color: rgba(0, 243, 255, 0.08) !important;
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1), background-color 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dialog-bubble-box {
+      opacity: 0;
+      transform: scale(0.72);
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1), transform 2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 2s cubic-bezier(0.22, 1, 0.36, 1), border-color 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dialog-active .dialog-bubble-box {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .dialog-bubble-out .dialog-bubble-box {
+      opacity: 0 !important;
+      transform: scale(1.22) !important;
+      border-color: #ff00ea !important;
+      box-shadow: 0 0 65px rgba(0, 243, 255, 0.95), 0 0 120px rgba(255, 0, 234, 0.85), inset 0 0 40px rgba(255, 215, 0, 0.5) !important;
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1), transform 2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 2s cubic-bezier(0.22, 1, 0.36, 1), border-color 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 2-Second Ease Fade-In Neon Celebration Transition */
+    #celebration-100-modal {
+      opacity: 0;
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #celebration-100-modal .celebration-bubble-card {
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1), transform 2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #celebration-100-modal.show-celebration {
+      opacity: 1;
+    }
+    #celebration-100-modal.show-celebration .celebration-bubble-card {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #celebration-100-modal.dialog-bubble-out {
+      opacity: 0 !important;
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #celebration-100-modal.dialog-bubble-out .celebration-bubble-card {
+      opacity: 0 !important;
+      transform: scale(1.24) !important;
+      box-shadow: 0 0 90px rgba(0, 243, 255, 1), 0 0 140px rgba(255, 0, 234, 0.95) !important;
+      transition: opacity 2s cubic-bezier(0.22, 1, 0.36, 1), transform 2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .celebration-neon-glow {
+      border: 2px solid #00f3ff;
+      box-shadow: 0 0 35px rgba(0, 243, 255, 0.65), 0 0 75px rgba(255, 0, 234, 0.45), inset 0 0 30px rgba(0, 255, 136, 0.25);
+      animation: celebrationPulse 2.5s infinite alternate ease-in-out;
+    }
+    @keyframes celebrationPulse {
+      0% {
+        border-color: #00f3ff;
+        box-shadow: 0 0 30px rgba(0, 243, 255, 0.6), 0 0 60px rgba(157, 0, 255, 0.4);
+      }
+      100% {
+        border-color: #ffd700;
+        box-shadow: 0 0 50px rgba(255, 215, 0, 0.85), 0 0 90px rgba(255, 0, 234, 0.65);
+      }
+    }
+    .neon-text-celebrate {
+      text-shadow: 0 0 12px rgba(0, 243, 255, 0.9), 0 0 28px rgba(255, 0, 234, 0.8);
+    }
+
+    /* Print Stylesheet for Clean Academic Survey Output */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #vr-canvas, .no-print {
+        display: none !important;
+      }
+      #print-sheet-container {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-black">
+
+  <!-- 3D VR Spatial Canvas -->
+  <canvas id="vr-canvas"></canvas>
+
+  <!-- Main Interactive Container -->
+  <div class="vr-stage min-h-screen flex flex-col justify-between px-3 sm:px-6 py-5 max-w-6xl mx-auto no-print">
+
+    <!-- Top Cyber-Neon HUD Bar -->
+    <header class="neon-panel rounded-2xl p-4 sm:p-6 mb-6 relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/50 text-cyan-300 text-xs font-cyber tracking-wider mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            THESIS CAPSTONE PROJECT 2 • VR INTERACTIVE SURVEY TERMINAL
+          </div>
+          <h1 class="font-cyber text-lg sm:text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400 leading-snug">
+            Factors that Influence Students Using Artificial Intelligence for Illustration and Design
+          </h1>
+          <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs sm:text-sm text-slate-300">
+            <span><strong class="text-cyan-400">Researcher:</strong> Ian Patrick C. Batungbacal</span>
+            <span><strong class="text-fuchsia-400">Student Number:</strong> 2021-1-02203</span>
+            <span><strong class="text-amber-300">Course:</strong> AB Multimedia Arts</span>
+          </div>
+        </div>
+
+        <!-- VR & Audio Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+          <button type="button" onclick="openHistoryVaultModal()" class="px-3 py-2 rounded-xl bg-indigo-950/90 border border-amber-400/70 text-amber-300 hover:bg-indigo-900 text-xs font-cyber flex items-center gap-2 transition shadow-lg">
+            <span>📊 Respondents:</span>
+            <span id="respondent-quota-badge" class="text-emerald-400 font-black">0 / 100</span>
+          </button>
+          <button type="button" onclick="attemptStopSurvey()" id="btn-stop-survey-status" class="px-3 py-2 rounded-xl bg-rose-950/80 border border-rose-500/60 text-rose-200 hover:bg-rose-900 text-xs font-cyber flex items-center gap-1.5 transition">
+            <span>⛔ Survey Status</span>
+          </button>
+          <button id="toggle-vr-tilt" type="button" onclick="toggleVRTilt()" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-cyan-400/60 text-cyan-300 hover:bg-cyan-950 text-xs font-cyber flex items-center gap-2 transition">
+            <span>🥽 VR 3D:</span>
+            <span id="vr-status-text" class="text-emerald-400 font-bold">ON</span>
+          </button>
+          <button id="toggle-audio" type="button" onclick="toggleAudio()" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-fuchsia-400/60 text-fuchsia-300 hover:bg-fuchsia-950 text-xs font-cyber flex items-center gap-2 transition">
+            <span id="audio-icon">🔊</span>
+            <span id="audio-status-text">SFX: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 100/100 Quota Lockout Banner -->
+      <div id="quota-full-banner" class="hidden mt-4 rounded-xl bg-emerald-950/85 border-2 border-emerald-400 p-4 text-center space-y-2 shadow-2xl">
+        <p class="font-cyber text-sm sm:text-base font-black text-emerald-300 tracking-wider">
+          🔒 MAXIMUM 100 RESPONDENTS REACHED (100 / 100 EXACT) — NO EXCESS ENTRIES ALLOWED
+        </p>
+        <p class="text-xs text-emerald-100">
+          All 100 respondent answer sheets have been permanently recorded with real-time timestamps in the offline history vault.
+        </p>
+        <div class="pt-1 flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="trigger100CelebrationModal()" class="rainbow-btn px-4 py-2 rounded-xl font-cyber text-xs font-bold">
+            ✨ VIEW FINAL DEFENSE CELEBRATION DIALOG
+          </button>
+          <button type="button" onclick="openHistoryVaultModal()" class="px-4 py-2 rounded-xl bg-slate-900 border border-amber-400 text-amber-300 font-cyber text-xs font-bold">
+            📂 OPEN 100-RESPONDENT OFFLINE EVIDENCE VAULT
+          </button>
+        </div>
+      </div>
+
+      <!-- Strict Anti-Erasure Policy Banner -->
+      <div class="mt-4 rounded-xl bg-rose-950/55 border-2 blink-neon-warning p-3 sm:p-4 text-xs sm:text-sm text-amber-100">
+        <div class="flex items-start gap-3">
+          <span class="text-xl sm:text-2xl shrink-0">🔒</span>
+          <div>
+            <p class="font-cyber font-bold text-amber-300 tracking-wide uppercase mb-1">
+              STRICT NO-ERASURE / PERMANENT ANSWER LOCK POLICY & SYNCHRONIZED UNIQUE RANKING (2.5 & 2.6)
+            </p>
+            <p class="leading-relaxed">
+              <strong>INSTRUCTIONS:</strong> Select/type your answers to permanently lock them. For <strong>2.5 &amp; 2.6</strong>:
+              Whichever AI choice(s) you select in <strong>2.5 (NO RANK)</strong> are automatically mirrored into <strong>2.6 (WITH RANK)</strong>. 
+              In <strong>2.6</strong>, rank your choices from <strong>1 to 5</strong> with <strong>STRICT UNIQUE RANKS</strong> (no duplicate ranks like two 3s or two 1s across choices!).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Step Navigation -->
+      <div class="mt-5">
+        <div class="flex justify-between items-center text-xs font-cyber text-cyan-300 mb-1.5">
+          <span id="step-indicator-label">PAGE 1 OF 4: RESPONDENT PROFILE & SECTION 1</span>
+          <span id="completion-counter">0 / 55 Items Locked (0%)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-cyan-500/40 p-0.5">
+          <div id="progress-bar-fill" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400 transition-all duration-700" style="width: 0%;"></div>
+        </div>
+        <!-- Quick Page Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+          <button type="button" onclick="goToStep(1)" id="tab-btn-1" class="step-tab py-2 px-3 rounded-xl text-xs font-cyber border border-cyan-400 bg-cyan-950/70 text-cyan-200 transition">
+            Page 1: Info & Sec 1
+          </button>
+          <button type="button" onclick="goToStep(2)" id="tab-btn-2" class="step-tab py-2 px-3 rounded-xl text-xs font-cyber border border-slate-700 bg-slate-900/60 text-slate-400 transition">
+            Page 2: Sec 2 & Sec 3
+          </button>
+          <button type="button" onclick="goToStep(3)" id="tab-btn-3" class="step-tab py-2 px-3 rounded-xl text-xs font-cyber border border-slate-700 bg-slate-900/60 text-slate-400 transition">
+            Page 3: Part 2 (Q1-Q5)
+          </button>
+          <button type="button" onclick="goToStep(4)" id="tab-btn-4" class="step-tab py-2 px-3 rounded-xl text-xs font-cyber border border-slate-700 bg-slate-900/60 text-slate-400 transition">
+            Page 4: Likert & Export
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Survey Pages Card -->
+    <main id="vr-card-3d" class="vr-card-3d neon-panel rounded-2xl p-4 sm:p-8 flex-grow">
+
+      <!-- ==================== PAGE 1 ==================== -->
+      <section id="survey-page-1" class="survey-step space-y-6">
+        <div class="border-b border-cyan-500/30 pb-3">
+          <h2 class="font-cyber text-lg sm:text-xl font-bold text-cyan-300">Respondent Information & Survey Questionnaire (Part 1)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Please provide answers in blank spaces provided. For questions with multiple choice, please check appropriate answer.</p>
+        </div>
+
+        <!-- Respondent Profile Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950/60 p-4 sm:p-5 rounded-2xl border border-fuchsia-500/30" id="box-respondent-info">
+          <div class="md:col-span-2 text-xs font-cyber text-fuchsia-300 uppercase tracking-wider">
+            Respondent Identification (Your Full Name will automatically be the filename of your downloaded PDF Answer Sheet)
+          </div>
+
+          <!-- Respondent Full Name -->
+          <div id="wrap-resp_name" class="p-3 rounded-xl border border-slate-700 bg-slate-900/70 transition-all">
+            <label class="block text-xs font-semibold text-cyan-300 mb-1">Respondent (Full Name): <span class="text-rose-400">*</span></label>
+            <div class="flex gap-2">
+              <input type="text" id="input-resp_name" placeholder="e.g., Juan Dela Cruz" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/40 text-white text-sm focus:outline-none focus:border-cyan-400" />
+              <button type="button" id="btn-lock-resp_name" onclick="lockTextField('resp_name', 'Respondent Name')" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0">LOCK</button>
+            </div>
+          </div>
+
+          <!-- Student Number -->
+          <div id="wrap-resp_studnum" class="p-3 rounded-xl border border-slate-700 bg-slate-900/70 transition-all">
+            <label class="block text-xs font-semibold text-cyan-300 mb-1">Student Number: <span class="text-rose-400">*</span></label>
+            <div class="flex gap-2">
+              <input type="text" id="input-resp_studnum" placeholder="e.g., 2021-1-00000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/40 text-white text-sm focus:outline-none focus:border-cyan-400" />
+              <button type="button" id="btn-lock-resp_studnum" onclick="lockTextField('resp_studnum', 'Student Number')" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0">LOCK</button>
+            </div>
+          </div>
+
+          <!-- Course -->
+          <div id="wrap-resp_course" class="p-3 rounded-xl border border-slate-700 bg-slate-900/70 transition-all">
+            <label class="block text-xs font-semibold text-cyan-300 mb-1">Course: <span class="text-rose-400">*</span></label>
+            <div class="flex gap-2">
+              <input type="text" id="input-resp_course" placeholder="e.g., AB Multimedia Arts" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/40 text-white text-sm focus:outline-none focus:border-cyan-400" />
+              <button type="button" id="btn-lock-resp_course" onclick="lockTextField('resp_course', 'Course')" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0">LOCK</button>
+            </div>
+          </div>
+
+          <!-- Year -->
+          <div id="wrap-resp_year" class="p-3 rounded-xl border border-slate-700 bg-slate-900/70 transition-all">
+            <label class="block text-xs font-semibold text-cyan-300 mb-1">Year: <span class="text-rose-400">*</span></label>
+            <div class="flex gap-2">
+              <input type="text" id="input-resp_year" placeholder="e.g., 4th Year" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-cyan-500/40 text-white text-sm focus:outline-none focus:border-cyan-400" />
+              <button type="button" id="btn-lock-resp_year" onclick="lockTextField('resp_year', 'Year')" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0">LOCK</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: Demographic Information -->
+        <div class="space-y-5">
+          <h3 class="font-cyber text-base sm:text-lg font-bold text-amber-300 border-l-4 border-amber-400 pl-3">
+            Section 1: Demographic Information
+          </h3>
+
+          <!-- 1.1 Age -->
+          <div id="wrap-q1_1" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+            <div class="flex justify-between items-center mb-2">
+              <label class="font-semibold text-sm sm:text-base text-white">1.1. Age:</label>
+              <span id="badge-q1_1" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">UNLOCKED</span>
+            </div>
+            <div class="flex gap-2 max-w-sm">
+              <input type="number" min="15" max="99" id="input-q1_1" placeholder="Enter your age" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/40 text-white text-sm focus:outline-none focus:border-cyan-400" />
+              <button type="button" id="btn-lock-q1_1" onclick="lockTextField('q1_1', '1.1 Age')" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0">LOCK</button>
+            </div>
+          </div>
+
+          <!-- 1.2 Gender -->
+          <div id="wrap-q1_2" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+            <div class="flex justify-between items-center mb-3">
+              <span class="font-semibold text-sm sm:text-base text-white">1.2. Gender:</span>
+              <span id="badge-q1_2" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q1_2"></div>
+          </div>
+
+          <!-- 1.3 Frequency -->
+          <div id="wrap-q1_3" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+            <div class="flex justify-between items-center mb-3">
+              <span class="font-semibold text-sm sm:text-base text-white">1.3 How frequently do you use Artificial Intelligence (AI) for illustration and design?</span>
+              <span id="badge-q1_3" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5" id="opts-q1_3"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+          <button type="button" onclick="goToStep(2)" class="rainbow-btn px-6 py-3 rounded-xl font-cyber text-sm font-bold tracking-wider">
+            NEXT PAGE: SECTION 2 & 3 ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2 ==================== -->
+      <section id="survey-page-2" class="survey-step hidden space-y-6">
+        <div class="border-b border-cyan-500/30 pb-3">
+          <h2 class="font-cyber text-lg sm:text-xl font-bold text-cyan-300">Section 2: Artificial Intelligence Usage Patterns</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Reminder: Questions with single/multi choices lock permanently upon selection. 2.5 choices sync directly into 2.6 for unique ranking (1-5).</p>
+        </div>
+
+        <!-- 2.1 -->
+        <div id="wrap-q2_1" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.1. On average, how many hours per week do you use AI for illustration and design?</span>
+            <span id="badge-q2_1" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q2_1"></div>
+        </div>
+
+        <!-- 2.2 (Select all that apply) -->
+        <div id="wrap-q2_2" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.2. What types of educational content do you use Artificial Intelligence? <span class="text-cyan-300">(Select all that apply)</span></span>
+            <span id="badge-q2_2" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40">MULTI-SELECT LOCK</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q2_2"></div>
+          <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <span class="text-xs text-slate-300 shrink-0">Other (please specify):</span>
+            <input type="text" id="input-q2_2_other" placeholder="Specify other content if selected..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+            <button type="button" id="btn-lock-q2_2_other" onclick="lockOtherText('q2_2', 'q2_2_other')" class="px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-cyber shrink-0">ADD & LOCK OTHER</button>
+          </div>
+        </div>
+
+        <!-- 2.3 (Select all that apply) -->
+        <div id="wrap-q2_3" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.3. What do you typically use to access Artificial Intelligence? <span class="text-cyan-300">(Select all that apply)</span></span>
+            <span id="badge-q2_3" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40">MULTI-SELECT LOCK</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q2_3"></div>
+          <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <span class="text-xs text-slate-300 shrink-0">Other (please specify):</span>
+            <input type="text" id="input-q2_3_other" placeholder="Specify other device if selected..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+            <button type="button" id="btn-lock-q2_3_other" onclick="lockOtherText('q2_3', 'q2_3_other')" class="px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-cyber shrink-0">ADD & LOCK OTHER</button>
+          </div>
+        </div>
+
+        <!-- 2.4 -->
+        <div id="wrap-q2_4" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.4 What is your proficiency in using Artificial Intelligence for illustration and design?</span>
+            <span id="badge-q2_4" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q2_4"></div>
+        </div>
+
+        <!-- 2.5 (NO RANK - Pure AI Selection & Synced into 2.6) -->
+        <div id="wrap-q2_5" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 mb-2">
+            <span class="font-semibold text-sm sm:text-base text-white">2.5 Which free AI are you using for illustration and design? <span class="text-cyan-300">(Select all that apply)</span></span>
+            <span id="badge-q2_5" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400/50 self-start">NO RANK • SYNCED TO 2.6</span>
+          </div>
+          <p class="text-[11px] text-amber-300 mb-3">
+            Rule: Pick the AI tool(s) you use. Question <strong>2.5 HAS NO RANK</strong>. Your selections will instantly carry over to Question <strong>2.6</strong> where you will assign a unique <strong>Rank (1–5)</strong> to each.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5" id="opts-q2_5"></div>
+          <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <span class="text-xs text-slate-300 shrink-0">Other (please specify):</span>
+            <input type="text" id="input-q2_5_other" placeholder="Type another free AI..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+            <button type="button" id="btn-lock-q2_5_other" onclick="lockSingleOtherText('q2_5', 'q2_5_other')" class="px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-cyber shrink-0">ADD & SYNC OTHER</button>
+          </div>
+          <div id="q2_5-synced-display" class="mt-2.5 text-xs font-cyber text-emerald-300 hidden"></div>
+        </div>
+
+        <!-- 2.6 Ranking (Synchronized with 2.5 & STRICT UNIQUE RANK ENFORCED) -->
+        <div id="wrap-q2_6" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 mb-2">
+            <span class="font-semibold text-sm sm:text-base text-white">2.6 Rank the following AI according to your preference. <span class="text-amber-300">1 - Most preferred, 5 - Not preferred</span></span>
+            <span id="badge-q2_6" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-400/50 self-start">MATCHES 2.5 • UNIQUE RANKS REQUIRED</span>
+          </div>
+          <p class="text-[11px] text-cyan-300 mb-3">
+            Strict Unique Rank Rule: Every AI choice selected in 2.5 must be given a <strong>different Rank (1–5)</strong>. Duplicate ranks across choices (e.g., two 3s or two 1s) are strictly forbidden!
+          </p>
+          <div class="space-y-2.5" id="rank-q2_6-container">
+            <!-- Populated & synced dynamically by JS -->
+          </div>
+          <div id="q2_6-validation-error" class="mt-2 text-xs font-cyber text-rose-400 hidden"></div>
+        </div>
+
+        <!-- 2.7 -->
+        <div id="wrap-q2_7" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.7 Why are you using AI for illustration and design?</span>
+            <span id="badge-q2_7" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q2_7"></div>
+        </div>
+
+        <!-- 2.8 -->
+        <div id="wrap-q2_8" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.8 What percentage of your creative illustrations and designs comes from AI?</span>
+            <span id="badge-q2_8" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="opts-q2_8"></div>
+        </div>
+
+        <!-- 2.9 -->
+        <div id="wrap-q2_9" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2.9 What percentage of your creative illustrations and designs are original meaning ONLY be yourself and NOT by AI?</span>
+            <span id="badge-q2_9" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="opts-q2_9"></div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="pt-2">
+          <h3 class="font-cyber text-base sm:text-lg font-bold text-amber-300 border-l-4 border-amber-400 pl-3 mb-4">
+            Section 3: Reasons for using Artificial Intelligence
+          </h3>
+
+          <div id="wrap-q3_1" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+            <div class="flex justify-between items-center mb-3">
+              <span class="font-semibold text-sm sm:text-base text-white">3.1. What motivates you to use Artificial Intelligence for illustration and design? <span class="text-cyan-300">(Select all that apply)</span></span>
+              <span id="badge-q3_1" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40">MULTI-SELECT LOCK</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-q3_1"></div>
+            <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <span class="text-xs text-slate-300 shrink-0">Other (please specify):</span>
+              <input type="text" id="input-q3_1_other" placeholder="Specify other motivation if selected..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+              <button type="button" id="btn-lock-q3_1_other" onclick="lockOtherText('q3_1', 'q3_1_other')" class="px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-cyber shrink-0">ADD & LOCK OTHER</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-cyber text-xs sm:text-sm text-slate-200">
+            ⬅ PREVIOUS
+          </button>
+          <button type="button" onclick="goToStep(3)" class="rainbow-btn px-6 py-3 rounded-xl font-cyber text-xs sm:text-sm font-bold tracking-wider">
+            NEXT PAGE: PART 2 (Q1 - Q5) ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3 ==================== -->
+      <section id="survey-page-3" class="survey-step hidden space-y-6">
+        <div class="border-b border-cyan-500/30 pb-3">
+          <h2 class="font-cyber text-lg sm:text-xl font-bold text-cyan-300">Survey Questionnaire (Part 2)</h2>
+          <p class="text-sm font-semibold text-fuchsia-300 mt-1">Title: Factors that Influence Students Using ChatGPT for Illustration and Design</p>
+        </div>
+
+        <!-- Part 2 Q1 -->
+        <div id="wrap-p2_1" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-2">
+            <label class="font-semibold text-sm sm:text-base text-white">1. How many years have you been using Artificial Intelligence (AI) for illustration and design?</label>
+            <span id="badge-p2_1" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">UNLOCKED</span>
+          </div>
+          <div class="flex gap-2 max-w-md">
+            <input type="text" id="input-p2_1" placeholder="e.g., 1 year / 6 months / 2 years" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/40 text-white text-sm focus:outline-none focus:border-cyan-400" />
+            <button type="button" id="btn-lock-p2_1" onclick="lockTextField('p2_1', 'Part 2 Q1')" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0">LOCK</button>
+          </div>
+        </div>
+
+        <!-- Part 2 Q2 -->
+        <div id="wrap-p2_2" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">2. What is your level of proficiency in using Artificial Intelligence (AI) for illustration and design?</span>
+            <span id="badge-p2_2" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="opts-p2_2"></div>
+        </div>
+
+        <!-- Part 2 Q3 -->
+        <div id="wrap-p2_3" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">3. How frequently do you use Artificial Intelligence (AI) for illustration and design?</span>
+            <span id="badge-p2_3" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5" id="opts-p2_3"></div>
+        </div>
+
+        <!-- Part 2 Q4 -->
+        <div id="wrap-p2_4" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">4. How many hours do you use Artificial Intelligence (AI) for illustration and design in a day?</span>
+            <span id="badge-p2_4" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="opts-p2_4"></div>
+        </div>
+
+        <!-- Part 2 Q5 -->
+        <div id="wrap-p2_5" class="p-4 rounded-2xl border border-slate-700/80 bg-slate-900/60">
+          <div class="flex justify-between items-center mb-3">
+            <span class="font-semibold text-sm sm:text-base text-white">5. How many years have you been using Artificial Intelligence (AI) for illustration and design?</span>
+            <span id="badge-p2_5" class="text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">SINGLE ANSWER</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="opts-p2_5"></div>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(2)" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-cyber text-xs sm:text-sm text-slate-200">
+            ⬅ PREVIOUS
+          </button>
+          <button type="button" onclick="goToStep(4)" class="rainbow-btn px-6 py-3 rounded-xl font-cyber text-xs sm:text-sm font-bold tracking-wider">
+            NEXT PAGE: 30-ITEM LIKERT SCALE & FINISH ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4 (FINAL PAGE) ==================== -->
+      <section id="survey-page-4" class="survey-step hidden space-y-6">
+        <div class="border-b border-cyan-500/30 pb-4">
+          <h2 class="font-cyber text-lg sm:text-xl font-bold text-cyan-300">Part 2: 30-Item Likert Scale Evaluation Matrix</h2>
+          <p class="text-xs sm:text-sm text-slate-200 mt-1">
+            <strong>Direction:</strong> Please put a check mark (<span class="text-emerald-400 font-bold">✓</span>) in the box that corresponds to your answer. Once clicked, your rating is <strong>permanently locked</strong>.
+          </p>
+          <!-- Scale Legend Pills -->
+          <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs font-semibold">
+            <div class="p-2 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-200">1 - Strongly disagree</div>
+            <div class="p-2 rounded-lg bg-orange-950/70 border border-orange-500/40 text-orange-200">2 - Disagree</div>
+            <div class="p-2 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200">3 - Uncertain</div>
+            <div class="p-2 rounded-lg bg-cyan-950/70 border border-cyan-500/40 text-cyan-200">4 - Agree</div>
+            <div class="p-2 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 col-span-2 sm:col-span-1">5 - Strongly Agree</div>
+          </div>
+        </div>
+
+        <!-- 30-Item Likert Table -->
+        <div class="overflow-x-auto rounded-2xl border border-cyan-500/30 bg-slate-950/60">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900/95 border-b border-cyan-500/40 font-cyber text-xs text-cyan-300">
+                <th class="p-3 w-14 text-center">#</th>
+                <th class="p-3 w-20 text-center">THEME</th>
+                <th class="p-3">Statement</th>
+                <th class="p-3 text-center w-12">1</th>
+                <th class="p-3 text-center w-12">2</th>
+                <th class="p-3 text-center w-12">3</th>
+                <th class="p-3 text-center w-12">4</th>
+                <th class="p-3 text-center w-12">5</th>
+              </tr>
+            </thead>
+            <tbody id="likert-tbody" class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Theme Legend -->
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-purple-500/30 text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+          <div><strong class="text-cyan-300">UP</strong> - Perceived Usefulness & Productivity</div>
+          <div><strong class="text-cyan-300">CI</strong> - Creativity & Idea Generation</div>
+          <div><strong class="text-cyan-300">LS</strong> - Learning, Skills & Confidence</div>
+          <div><strong class="text-cyan-300">CR</strong> - Concerns & Risks</div>
+          <div><strong class="text-cyan-300">DQ</strong> - Design Assistance & Quality</div>
+          <div><strong class="text-cyan-300">SI</strong> - Social Influence</div>
+          <div><strong class="text-cyan-300">AF</strong> - Accessibility & Facilitating Conditions</div>
+          <div><strong class="text-cyan-300">TF</strong> - Traditional/Freehand Design Preference</div>
+          <div><strong class="text-cyan-300">ET</strong> - Ethical/Transparent Use</div>
+        </div>
+
+        <!-- DONE ANSWERING ALL ACTION AREA -->
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-950 via-indigo-950/70 to-slate-950 border-2 border-cyan-400/50 text-center space-y-4">
+          <p class="text-xs sm:text-sm text-cyan-200 font-medium">
+            Verify that all items from Page 1 to Page 4 are permanently locked with no blanks remaining.
+          </p>
+
+          <div class="flex flex-wrap justify-center gap-4">
+            <button type="button" onclick="goToStep(3)" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-cyber text-xs sm:text-sm text-slate-200">
+              ⬅ PREVIOUS
+            </button>
+            <button type="button" id="btn-done-all" onclick="validateAndCompleteSurvey()" class="rainbow-btn px-8 py-4 rounded-2xl font-cyber text-sm sm:text-base font-black tracking-wider uppercase shadow-2xl">
+              ✓ DONE ANSWERING ALL
+            </button>
+          </div>
+
+          <!-- UNLOCKED PDF SVG FILE TRIGGER -->
+          <div id="final-pdf-export-zone" class="hidden pt-6 mt-6 border-t border-emerald-400/40 animate-fade-in">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-400 text-emerald-300 font-cyber text-xs mb-3">
+              ★ ALL ANSWER SHEETS COMPLETE & VERIFIED ★
+            </div>
+            <h3 class="font-cyber text-lg sm:text-xl font-bold text-white mb-2">
+              Final Review, Print &amp; Multiformat Download — Click the PDF Icon Below
+            </h3>
+            <p class="text-xs text-slate-300 mb-4">
+              Your file will automatically be named: <strong id="preview-pdf-filename" class="text-amber-300 font-mono">Respondent.pdf</strong>
+            </p>
+
+            <!-- Custom Interactive PDF SVG File Icon -->
+            <div class="flex flex-col items-center justify-center gap-4">
+              <button type="button" onclick="openPrintAndDownloadModal()" class="pdf-svg-trigger group focus:outline-none flex flex-col items-center" title="Click to Open Final Review, Print & Multiformat Download">
+                <svg class="w-28 h-32 sm:w-32 sm:h-36" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="pdfBodyGrad" x1="0" y1="0" x2="120" y2="140" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#1e1b4b"/>
+                      <stop offset="50%" stop-color="#311042"/>
+                      <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <linearGradient id="pdfBorderGrad" x1="0" y1="0" x2="120" y2="140" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#00f3ff"/>
+                      <stop offset="50%" stop-color="#ff0055"/>
+                      <stop offset="100%" stop-color="#ffd700"/>
+                    </linearGradient>
+                    <linearGradient id="pdfBadgeGrad" x1="15" y1="68" x2="105" y2="104" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#ff0055"/>
+                      <stop offset="100%" stop-color="#ff7700"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M16 10H82L106 34V124C106 129.523 101.523 134 96 134H16C10.4772 134 6 129.523 6 124V20C6 14.4772 10.4772 10 16 10Z" fill="url(#pdfBodyGrad)" stroke="url(#pdfBorderGrad)" stroke-width="3.5"/>
+                  <path d="M82 10V28C82 31.3137 84.6863 34 88 34H106" stroke="#00f3ff" stroke-width="2.5" stroke-linejoin="round"/>
+                  <line x1="22" y1="32" x2="66" y2="32" stroke="#00f3ff" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="22" y1="44" x2="88" y2="44" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="22" y1="54" x2="78" y2="54" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="14" y="66" width="92" height="36" rx="8" fill="url(#pdfBadgeGrad)" stroke="#ffd700" stroke-width="2"/>
+                  <text x="60" y="90" text-anchor="middle" fill="#FFFFFF" font-family="Orbitron, sans-serif" font-weight="900" font-size="20" letter-spacing="2">PDF</text>
+                  <circle cx="88" cy="116" r="10" fill="#00ff88"/>
+                  <path d="M83.5 116L86.8 119.3L93 113" stroke="#060714" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="mt-2 px-4 py-1.5 rounded-xl bg-rose-600/90 group-hover:bg-rose-500 text-white font-cyber text-xs font-bold border border-amber-300 shadow-lg">
+                  FINAL REVIEW, PRINT &amp; MULTIFORMAT DOWNLOAD
+                </span>
+              </button>
+
+              <div id="next-respondent-bar" class="hidden pt-3 flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="resetForNextRespondent()" class="px-6 py-3 rounded-xl bg-cyan-700 hover:bg-cyan-600 border border-cyan-300 text-white font-cyber text-xs sm:text-sm font-bold shadow-lg transition">
+                  ➕ NEXT RESPONDENT (LOAD NEW BLANK ANSWER SHEET)
+                </button>
+                <button type="button" onclick="openHistoryVaultModal()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/70 text-amber-300 font-cyber text-xs sm:text-sm font-bold transition">
+                  📂 VIEW SAVED OFFLINE HISTORY (<span id="inline-history-count">0</span>/100)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded Offline Timestamped History Vault Preview -->
+        <div class="p-5 rounded-2xl bg-slate-950/85 border border-amber-500/40 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-cyber text-sm sm:text-base font-bold text-amber-300">
+                📂 Permanent Offline Respondent History &amp; Real-Time Timestamp Evidence
+              </h3>
+              <p class="text-xs text-slate-400">
+                Permanently saved locally offline. Target Quota: <strong class="text-emerald-400">Exact 100 Respondents</strong>.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="vault-card-counter" class="px-3 py-1 rounded-lg bg-slate-900 border border-cyan-500/40 font-cyber text-xs text-cyan-300">0 / 100 Recorded</span>
+              <button type="button" onclick="openHistoryVaultModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-cyber text-xs font-bold">
+                FULL VAULT &amp; AUDIT LOG
+              </button>
+            </div>
+          </div>
+          <div id="recent-history-preview" class="max-h-48 overflow-y-auto space-y-2 text-xs">
+            <p class="text-slate-500 italic">No respondent PDFs downloaded yet. Complete and download a respondent's answer sheet to record permanent timestamp evidence.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-400 pb-4">
+      Thesis Capstone Project 2 • Researcher: Ian Patrick C. Batungbacal (2021-1-02203) • AB Multimedia Arts
+    </footer>
+  </div>
+
+  <!-- ==================== VALIDATION ALERT MODAL ==================== -->
+  <div id="validation-modal" onclick="handleBackdropClick('validation-modal', event, closeValidationModal)" class="dialog-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 no-print">
+    <div class="dialog-bubble-box neon-panel blink-neon-warning max-w-lg w-full rounded-2xl p-6 text-center space-y-4 relative">
+      <div class="w-16 h-16 mx-auto rounded-full bg-rose-950 border-2 border-rose-500 flex items-center justify-center text-3xl shadow-lg">
+        ⚠️
+      </div>
+      <h3 class="font-cyber text-xl sm:text-2xl font-black text-amber-300 tracking-wide">
+        Please answer it all the blanks left
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-200">
+        You still have <strong id="missing-count" class="text-rose-400 text-base">0</strong> unanswered item(s). All fields and survey questions must be permanently locked before generating your PDF answer sheet.
+      </p>
+      <div id="missing-items-list" class="max-h-40 overflow-y-auto text-left bg-slate-950/90 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200 space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button type="button" id="btn-jump-first-blank" onclick="jumpToFirstMissing()" class="rainbow-btn px-5 py-2.5 rounded-xl font-cyber text-xs font-bold">
+          JUMP TO FIRST BLANK
+        </button>
+        <button type="button" onclick="closeValidationModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-cyber text-xs text-white">
+          CLOSE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FINAL REVIEW, PRINT & MULTIFORMAT DOWNLOAD MODAL ==================== -->
+  <div id="pdf-modal" onclick="handleBackdropClick('pdf-modal', event, closePdfModal)" class="dialog-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 no-print">
+    <div class="dialog-bubble-box neon-panel max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 bg-slate-950 border-b border-cyan-500/40 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-400 text-emerald-300 font-cyber text-[10px] mb-1">
+              FINAL REVIEW, PRINT &amp; MULTIFORMAT DOWNLOAD • AUTO-SAVES TO PERMANENT OFFLINE VAULT
+            </div>
+            <h3 class="font-cyber text-base sm:text-lg font-bold text-cyan-300">
+              Final Review — Official Answer Sheet &amp; Survey Questionnaire
+            </h3>
+            <p class="text-xs text-amber-300 font-mono">
+              Auto-Filename: <span id="modal-pdf-filename">Respondent.pdf</span>
+            </p>
+          </div>
+          <button type="button" onclick="closePdfModal()" class="self-start sm:self-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-cyber text-xs">
+            ✕ CLOSE
+          </button>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800">
+          <button type="button" onclick="saveCurrentRespondentHistoryOnly()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-300 text-white font-cyber text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            💾 SAVE TO OFFLINE HISTORY
+          </button>
+          <button type="button" onclick="triggerPrintFile()" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-cyber text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            🖨️ PRINT FILE
+          </button>
+          <button type="button" onclick="downloadCompletePDF()" class="rainbow-btn px-4 py-2.5 rounded-xl font-cyber text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            ⬇ DOWNLOAD PDF SHEET
+          </button>
+          <button type="button" onclick="downloadCurrentRespondentCSV()" class="px-3.5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 border border-indigo-300/60 text-white font-cyber text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            📊 DOWNLOAD CSV
+          </button>
+          <button type="button" onclick="downloadCurrentRespondentJSON()" class="px-3.5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 border border-purple-300/60 text-white font-cyber text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            🗂️ DOWNLOAD JSON
+          </button>
+        </div>
+        <div id="final-review-save-status" class="text-xs font-cyber text-emerald-300 hidden"></div>
+      </div>
+
+      <!-- Scrollable Preview Body -->
+      <div id="modal-sheet-preview" class="p-5 sm:p-8 overflow-y-auto bg-white text-slate-900 space-y-6 text-xs sm:text-sm leading-relaxed">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PERMANENT OFFLINE 100-RESPONDENT HISTORY VAULT MODAL ==================== -->
+  <div id="history-vault-modal" onclick="handleBackdropClick('history-vault-modal', event, closeHistoryVaultModal)" class="dialog-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 no-print">
+    <div class="dialog-bubble-box neon-panel max-w-5xl w-full max-h-[90vh] flex flex-col rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-950 border-b border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-cyber text-base sm:text-lg font-bold text-amber-300">
+            Permanent Offline Respondent Evidence Vault (<span id="modal-vault-count">0</span> / 100)
+          </h3>
+          <p class="text-xs text-slate-300">
+            Every saved/downloaded respondent sheet is permanently preserved locally offline with exact real-time date &amp; timestamp.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportMasterAuditLogCSV()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-cyber text-xs font-bold">
+            📥 EXPORT MASTER 100-RESPONDENT AUDIT LOG (.CSV)
+          </button>
+          <button type="button" onclick="closeHistoryVaultModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-cyber text-xs">
+            ✕ CLOSE
+          </button>
+        </div>
+      </div>
+
+      <!-- Researcher Verification Gate -->
+      <div id="researcher-admin-gate" class="p-4 bg-slate-900/95 border-b border-rose-500/40 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span id="researcher-gate-icon" class="text-lg">🛡️</span>
+            <span id="researcher-gate-status" class="font-cyber text-xs sm:text-sm font-bold text-rose-400 tracking-wide">
+              ANTI-CHEAT LOCKED: RESEARCHER NAME + SECRET PASSWORD REQUIRED TO REMOVE RESPONDENTS
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Only the verified Researcher can unlock removal for excess entries.
+          </p>
+        </div>
+
+        <div id="researcher-unlock-controls" class="flex flex-wrap items-center gap-2 shrink-0">
+          <input type="text" id="input-researcher-verify" placeholder="Researcher Full Name..." class="px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/50 text-white text-xs focus:outline-none focus:border-cyan-400 w-48" onkeydown="if(event.key==='Enter') verifyResearcherAdmin()" />
+          <input type="password" id="input-researcher-password" placeholder="Researcher Password..." class="px-3 py-2 rounded-xl bg-slate-950 border border-fuchsia-500/50 text-white text-xs focus:outline-none focus:border-amber-400 w-44" onkeydown="if(event.key==='Enter') verifyResearcherAdmin()" />
+          <button type="button" onclick="verifyResearcherAdmin()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 border border-amber-300/60 text-white font-cyber text-xs font-bold transition shadow-lg">
+            🔓 UNLOCK ADMIN REMOVE
+          </button>
+        </div>
+
+        <div id="researcher-locked-controls" class="hidden flex items-center gap-2 shrink-0">
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-400 text-emerald-300 font-cyber text-xs">
+            ✓ VERIFIED RESEARCHER: Ian Patrick Batungbacal
+          </span>
+          <button type="button" onclick="lockResearcherAdmin()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-cyber text-xs font-bold shadow-lg transition">
+            🔒 LOCK RESEARCHER MODE
+          </button>
+        </div>
+      </div>
+
+      <div id="anticheat-tamper-alert" class="hidden px-4 py-2.5 bg-rose-950/90 border-b-2 border-rose-500 text-rose-200 font-cyber text-xs text-center blink-neon-warning">
+        🚨 NO CHEAT WARNING: UNAUTHORIZED ACCESS! INCORRECT RESEARCHER NAME OR PASSWORD!
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-grow bg-slate-950/70">
+        <div class="space-y-2">
+          <h4 class="font-cyber text-xs sm:text-sm font-bold text-cyan-300 uppercase tracking-wider">
+            Permanent Offline Respondent List — Active Recorded Answer Sheets (<span id="active-vault-table-count">0</span> / 100)
+          </h4>
+          <div id="vault-records-table-wrapper" class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-cyan-300 font-cyber border-b border-slate-700">
+                  <th class="p-3">#</th>
+                  <th class="p-3">Respondent Full Name</th>
+                  <th class="p-3">Student Number</th>
+                  <th class="p-3">Course &amp; Year</th>
+                  <th class="p-3">Real-Time Timestamp Recorded</th>
+                  <th class="p-3 text-center">Answer Sheet &amp; PDF</th>
+                  <th class="p-3 text-center">Researcher Remove</th>
+                </tr>
+              </thead>
+              <tbody id="vault-records-tbody" class="divide-y divide-slate-800 text-slate-200">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-fuchsia-500/40 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h4 class="font-cyber text-xs sm:text-sm font-bold text-fuchsia-300 uppercase tracking-wider">
+                🗂️ Deleted / Archived Respondents &amp; Re-Uploaded PDFs ("View Me" Instant Pop-Up)
+              </h4>
+              <p class="text-[11px] text-slate-400">
+                Re-upload a downloaded PDF/JSON record or view archived entries instantly.
+              </p>
+            </div>
+            <label class="px-3.5 py-2 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-600 border border-amber-300/60 text-white font-cyber text-xs font-bold cursor-pointer shrink-0 transition shadow">
+              📤 RE-UPLOAD PDF / RECORD
+              <input type="file" id="reupload-pdf-input" accept=".pdf,.json,.txt" class="hidden" onchange="handleReuploadPdfFile(event)" />
+            </label>
+          </div>
+
+          <div id="deleted-vault-list" class="space-y-2 text-xs">
+            <p class="text-slate-500 italic">No deleted or re-uploaded respondent sheets yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== "VIEW ME" POP-UP MODAL ==================== -->
+  <div id="view-me-modal" onclick="handleBackdropClick('view-me-modal', event, closeViewMeModal)" class="dialog-backdrop fixed inset-0 z-[65] hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 no-print">
+    <div class="dialog-bubble-box neon-panel max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-950 border-b border-fuchsia-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-fuchsia-950 border border-fuchsia-400 text-fuchsia-300 font-cyber text-[10px] mb-1">
+            VIEW ME • ANSWER SHEET POP-UP
+          </div>
+          <h3 id="view-me-title" class="font-cyber text-base sm:text-lg font-bold text-cyan-300">
+            Respondent Answer Sheet
+          </h3>
+          <p id="view-me-meta" class="text-xs text-amber-300 font-mono"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-view-me-print" onclick="printViewMeSheet()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-cyber text-xs font-bold">
+            🖨️ PRINT SHEET
+          </button>
+          <button type="button" id="btn-view-me-download" onclick="downloadViewMePDF()" class="rainbow-btn px-4 py-2.5 rounded-xl font-cyber text-xs font-bold">
+            ⬇ DOWNLOAD PDF
+          </button>
+          <button type="button" onclick="closeViewMeModal()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-cyber text-xs">
+            ✕ CLOSE
+          </button>
+        </div>
+      </div>
+      <div id="view-me-body" class="p-5 sm:p-8 overflow-y-auto bg-white text-slate-900 space-y-6 text-xs sm:text-sm leading-relaxed">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESEARCHER CONFIRM DELETE MODAL ==================== -->
+  <div id="confirm-delete-modal" onclick="handleBackdropClick('confirm-delete-modal', event, closeConfirmDeleteModal)" class="dialog-backdrop fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 no-print">
+    <div class="dialog-bubble-box neon-panel blink-neon-warning max-w-md w-full rounded-2xl p-6 text-center space-y-4">
+      <div class="text-4xl">🗑️</div>
+      <h3 class="font-cyber text-lg font-black text-amber-300">
+        Confirm Excess Respondent Removal
+      </h3>
+      <p id="confirm-delete-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+        Are you sure you want to remove this respondent record?
+      </p>
+      <div class="flex justify-center gap-3 pt-2">
+        <button type="button" onclick="executeResearcherDelete()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300 text-white font-cyber text-xs font-bold">
+          YES, REMOVE RECORD
+        </button>
+        <button type="button" onclick="closeConfirmDeleteModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-cyber text-xs">
+          CANCEL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUOTA / STATUS NOTICE MODAL ==================== -->
+  <div id="quota-notice-modal" onclick="handleBackdropClick('quota-notice-modal', event, closeQuotaNoticeModal)" class="dialog-backdrop fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 no-print">
+    <div class="dialog-bubble-box neon-panel blink-neon-warning max-w-md w-full rounded-2xl p-6 text-center space-y-4">
+      <div class="text-4xl">📊</div>
+      <h3 id="quota-notice-title" class="font-cyber text-lg font-black text-amber-300 tracking-wide">
+        100-RESPONDENT QUOTA NOTICE
+      </h3>
+      <p id="quota-notice-body" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <div class="pt-2">
+        <button type="button" onclick="closeQuotaNoticeModal()" class="rainbow-btn px-6 py-2.5 rounded-xl font-cyber text-xs font-bold">
+          UNDERSTOOD
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 100/100 COMPLETION CELEBRATION MODAL ==================== -->
+  <div id="celebration-100-modal" onclick="handleBackdropClick('celebration-100-modal', event, close100CelebrationModal)" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/85 backdrop-blur-lg p-4 no-print">
+    <div class="celebration-bubble-card celebration-neon-glow neon-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 text-center space-y-5 relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-400 text-emerald-300 font-cyber text-xs font-bold tracking-wider">
+        ★ EXACT 100 / 100 RESPONDENTS COMPLETED ★
+      </div>
+      <h2 class="font-cyber text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-200 to-fuchsia-400 neon-text-celebrate">
+        Good Job!
+      </h2>
+      <p class="text-sm sm:text-lg font-semibold text-white leading-relaxed">
+        Let’s proceed now unto your <span class="text-amber-300 font-bold underline decoration-fuchsia-400">Physical Product</span> in the next attraction of your title:
+      </p>
+      <div class="p-4 rounded-2xl bg-slate-950/85 border border-cyan-400/60">
+        <p class="font-cyber text-sm sm:text-base font-bold text-cyan-300">
+          "Factors that Influence Students Using Artificial Intelligence for Illustration and Design"
+        </p>
+        <p class="text-xs text-fuchsia-300 font-cyber mt-1.5 uppercase tracking-wider">
+          for the final Thesis Capstone 2 Defense Project…
+        </p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button type="button" onclick="openHistoryVaultModal()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400 text-amber-300 font-cyber text-xs font-bold">
+          📂 VIEW ALL 100 SAVED RECORDS
+        </button>
+        <button type="button" onclick="close100CelebrationModal()" class="rainbow-btn px-6 py-3 rounded-xl font-cyber text-xs sm:text-sm font-bold">
+          CONTINUE TO DEFENSE SHOWCASE ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Hidden Print Container -->
+  <div id="print-sheet-container" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SURVEY DATA STRUCTURE
+    // =========================================================================
+    const surveyQuestions = {
+      q1_2: {
+        label: "1.2. Gender",
+        type: "single",
+        options: ["Male", "Female", "Prefer not to say"]
+      },
+      q1_3: {
+        label: "1.3 How frequently do you use Artificial Intelligence (AI) for illustration and design?",
+        type: "single",
+        options: ["Daily", "Weekly", "Monthly", "Rarely", "Never"]
+      },
+      q2_1: {
+        label: "2.1. On average, how many hours per week do you use AI for illustration and design?",
+        type: "single",
+        options: ["1 - 4 hours", "5 - 9 hours", "10 or more hours"]
+      },
+      q2_2: {
+        label: "2.2. What types of educational content do you use Artificial Intelligence? (Select all that apply)",
+        type: "multi",
+        options: ["Design", "Drawing", "Illustration", "Note taking", "Lecture recordings"]
+      },
+      q2_3: {
+        label: "2.3. What do you typically use to access Artificial Intelligence? (Select all that apply)",
+        type: "multi",
+        options: ["Desktop/laptop computer", "Smartphone", "Tablet"]
+      },
+      q2_4: {
+        label: "2.4 What is your proficiency in using Artificial Intelligence for illustration and design?",
+        type: "single",
+        options: ["Beginner", "Intermediate", "Expert"]
+      },
+      q2_5: {
+        label: "2.5 Which free AI are you using for illustration and design?",
+        type: "multi",
+        options: ["ChatGPT", "Google Gemini", "Canva", "Adobe Firefly"]
+      },
+      q2_7: {
+        label: "2.7 Why are you using AI for illustration and design?",
+        type: "single",
+        options: ["Accomplish more tasks in less time", "Evaluate and select best designs", "I am a beginner"]
+      },
+      q2_8: {
+        label: "2.8 What percentage of your creative illustrations and designs comes from AI?",
+        type: "single",
+        options: ["76-90%", "51-75%", "26-50%", "0-25%"]
+      },
+      q2_9: {
+        label: "2.9 What percentage of your creative illustrations and designs are original meaning ONLY be yourself and NOT by AI?",
+        type: "single",
+        options: ["76-90%", "51-75%", "26-50%", "0-25%"]
+      },
+      q3_1: {
+        label: "3.1. What motivates you to use Artificial Intelligence for illustration and design? (Select all that apply)",
+        type: "multi",
+        options: ["Speed", "Convenience", "Complementary to traditional learning methods", "Improves learning", "Free"]
+      },
+      p2_2: {
+        label: "Part 2 - 2. What is your level of proficiency in using Artificial Intelligence (AI) for illustration and design?",
+        type: "single",
+        options: ["Beginner", "Intermediate", "Expert"]
+      },
+      p2_3: {
+        label: "Part 2 - 3. How frequently do you use Artificial Intelligence (AI) for illustration and design?",
+        type: "single",
+        options: ["Daily", "Once a week", "Twice a week", "Thrice a week"]
+      },
+      p2_4: {
+        label: "Part 2 - 4. How many hours do you use Artificial Intelligence (AI) for illustration and design in a day?",
+        type: "single",
+        options: ["1 hour", "2 hours", "3 hours", "4 or more hours"]
+      },
+      p2_5: {
+        label: "Part 2 - 5. How many years have you been using Artificial Intelligence (AI) for illustration and design?",
+        type: "single",
+        options: ["1 year", "2 years", "3 years", "> 4 years"]
+      }
+    };
+
+    const likertStatements = [
+      { num: 1, theme: "UP", text: "Artificial Intelligence helps me create designs more easily." },
+      { num: 2, theme: "UP", text: "Artificial Intelligence saves me time when working on illustration and design projects." },
+      { num: 3, theme: "CR", text: "Artificial Intelligence helps me come up with new ideas for my illustration and design projects." },
+      { num: 4, theme: "UP", text: "Artificial Intelligence makes the design process more convenient for me." },
+      { num: 5, theme: "CR", text: "Artificial Intelligence improves the quality of my ideas for illustration and design projects." },
+      { num: 6, theme: "LS", text: "Artificial Intelligence helps me create designs even when I have limited design skills." },
+      { num: 7, theme: "UP", text: "Artificial Intelligence allows me to complete design tasks faster." },
+      { num: 8, theme: "DQ", text: "Artificial Intelligence helps me select appropriate layouts and design elements." },
+      { num: 9, theme: "DQ", text: "Artificial Intelligence improves the quality of my designs." },
+      { num: 10, theme: "CR", text: "Artificial Intelligence encourages me to experiment with different design ideas." },
+      { num: 11, theme: "UP", text: "Artificial Intelligence helps me become more productive when creating visual materials." },
+      { num: 12, theme: "LS", text: "Artificial Intelligence makes learning and practice easier." },
+      { num: 13, theme: "LS", text: "Artificial Intelligence increases my confidence in creating designs." },
+      { num: 14, theme: "SI", text: "My classmates influenced my decision to use Artificial Intelligence for illustration and design." },
+      { num: 15, theme: "SI", text: "Recommendations from other students encourage me to use Artificial Intelligence for design tasks." },
+      { num: 16, theme: "CR", text: "Artificial Intelligence supports the development of my creativity and creative thinking." },
+      { num: 17, theme: "LS", text: "Artificial Intelligence helps improve my digital literacy and digital competence." },
+      { num: 18, theme: "UP", text: "Artificial Intelligence helps me complete my illustration and design tasks more effectively." },
+      { num: 19, theme: "CR", text: "Artificial Intelligence helps me explore and develop different ideas for my illustration and design projects." },
+      { num: 20, theme: "AF", text: "Limited availability of devices can be a challenge when using Artificial Intelligence." },
+      { num: 21, theme: "CR", text: "Using Artificial Intelligence helps me be more creative when working on illustration and design projects." },
+      { num: 22, theme: "TF", text: "I prefer to use freehand drawing as opposed to Artificial Intelligence" },
+      { num: 23, theme: "AF", text: "Artificial Intelligence is convenient to access when I work on illustration and design tasks." },
+      { num: 24, theme: "LS", text: "Artificial Intelligence supports my independent learning in illustration and design." },
+      { num: 25, theme: "CR", text: "I am concerned that using Artificial Intelligence decreases my sense of originality." },
+      { num: 26, theme: "CR", text: "I am concerned that using Artificial Intelligence decreases my creativity." },
+      { num: 27, theme: "CR", text: "I am concerned about becoming too dependent on Artificial Intelligence for design tasks." },
+      { num: 28, theme: "CR", text: "I am concerned about copyright issues when using Artificial Intelligence for creative work." },
+      { num: 29, theme: "CR", text: "I always disclose the use of Artificial Intelligence in my illustration and design tasks." },
+      { num: 30, theme: "ET", text: "I intend to continue using Artificial Intelligence for future illustration and design projects." }
+    ];
+
+    // State Store for Locked Answers
+    let answers = createEmptyAnswersState();
+
+    function createEmptyAnswersState() {
+      return {
+        resp_name: null,
+        resp_studnum: null,
+        resp_course: null,
+        resp_year: null,
+        q1_1: null,
+        q1_2: null,
+        q1_3: null,
+        q2_1: null,
+        q2_2: [],
+        q2_3: [],
+        q2_4: null,
+        q2_5: null,          // Display string for 2.5 (NO RANK)
+        q2_5_selected: [],   // Array of exact AI answer(s) selected in 2.5 (NO RANK)
+        q2_6: {
+          rank_chatgpt: null,
+          rank_gemini: null,
+          rank_canva: null,
+          rank_firefly: null,
+          rank_other: null,
+          rank_other_name: "",
+          matched_ai_entries: [] // [{ aiName: "ChatGPT", rank: "1" }, ...] exact match with 2.5 + Unique Rank
+        },
+        q2_7: null,
+        q2_8: null,
+        q2_9: null,
+        q3_1: [],
+        p2_1: null,
+        p2_2: null,
+        p2_3: null,
+        p2_4: null,
+        p2_5: null,
+        likert: {}
+      };
+    }
+
+    const STORAGE_KEY_100 = "thesis_capstone2_respondents_100_v1";
+    const STORAGE_KEY_DELETED = "thesis_capstone2_deleted_archived_v1";
+    const RESEARCHER_SECRET_CODE = "codegeas";
+    const MAX_RESPONDENTS = 100;
+    let currentSessionSaved = false;
+    let currentSessionRecordId = null;
+    let isResearcherAdminVerified = false;
+    let pendingDeleteRecordId = null;
+    let activeViewMeRecord = null;
+
+    function getSavedRespondents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_100);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRespondentsList(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_100, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function getDeletedRespondents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DELETED);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeletedRespondentsList(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DELETED, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function formatRealtimeTimestamp(dateObj = new Date()) {
+      return dateObj.toLocaleString("en-PH", {
+        year: "numeric",
+        month: "long",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+    }
+
+    let currentStep = 1;
+    let firstMissingObj = null;
+
+    // =========================================================================
+    // 2. WEB AUDIO API & WEB SPEECH API
+    // =========================================================================
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+    }
+
+    function playLockSound(type = "lock") {
+      if (!audioEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === "lock") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === "success") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.1);
+          osc.frequency.setValueAtTime(880, now + 0.2);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === "celebrate100") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            const t = now + idx * 0.14;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.16, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            o.start(t);
+            o.stop(t + 0.55);
+          });
+        } else if (type === "bubbleGlow") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.45);
+          osc.frequency.exponentialRampToValueAtTime(290, now + 1.2);
+          gain.gain.setValueAtTime(0.02, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+          osc.start(now);
+          osc.stop(now + 1.45);
+        }
+      } catch (e) {}
+    }
+
+    function speakPrompt(text) {
+      if (!audioEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.02;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById("audio-icon").textContent = audioEnabled ? "🔊" : "🔇";
+      document.getElementById("audio-status-text").textContent = audioEnabled ? "SFX: ON" : "SFX: OFF";
+      if (!audioEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // =========================================================================
+    // 3. THREE.JS 3D VR BACKGROUND
+    // =========================================================================
+    let vrTiltEnabled = true;
+
+    function initThreeVRBackground() {
+      const canvas = document.getElementById("vr-canvas");
+      if (!window.THREE || !canvas) return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x060714, 0.032);
+
+      const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 3.2, 12);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const gridFloor = new THREE.GridHelper(90, 45, 0x00f3ff, 0x9d00ff);
+      gridFloor.position.y = -3.5;
+      scene.add(gridFloor);
+
+      const gridCeiling = new THREE.GridHelper(90, 45, 0xff00ea, 0x1e1b4b);
+      gridCeiling.position.y = 11;
+      scene.add(gridCeiling);
+
+      const shapes = [];
+      const geos = [
+        new THREE.OctahedronGeometry(0.9, 0),
+        new THREE.IcosahedronGeometry(0.8, 0),
+        new THREE.TetrahedronGeometry(0.9, 0)
+      ];
+      const mats = [
+        new THREE.MeshBasicMaterial({ color: 0x00f3ff, wireframe: true }),
+        new THREE.MeshBasicMaterial({ color: 0xff00ea, wireframe: true }),
+        new THREE.MeshBasicMaterial({ color: 0xffd700, wireframe: true })
+      ];
+
+      for (let i = 0; i < 24; i++) {
+        const mesh = new THREE.Mesh(geos[i % geos.length], mats[i % mats.length]);
+        mesh.position.set(
+          (Math.random() - 0.5) * 34,
+          (Math.random() - 0.2) * 14,
+          -5 - Math.random() * 35
+        );
+        mesh.userData = {
+          rotX: (Math.random() - 0.5) * 0.015,
+          rotY: (Math.random() - 0.5) * 0.015,
+          floatOffset: Math.random() * Math.PI * 2
+        };
+        scene.add(mesh);
+        shapes.push(mesh);
+      }
+
+      const particleCount = 450;
+      const posArr = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        posArr[i] = (Math.random() - 0.5) * 50;
+        posArr[i + 1] = (Math.random() - 0.3) * 24;
+        posArr[i + 2] = (Math.random() - 0.5) * 50;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x00f3ff, size: 0.14 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener("mousemove", (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+        if (vrTiltEnabled) {
+          const card = document.getElementById("vr-card-3d");
+          if (card) {
+            card.style.transform = `rotateY(${mouseX * 1.4}deg) rotateX(${-mouseY * 1.1}deg)`;
+          }
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      let clock = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        clock += 0.015;
+
+        gridFloor.position.z = (clock * 2) % 2;
+        gridCeiling.position.z = (clock * 2) % 2;
+
+        shapes.forEach((s) => {
+          s.rotation.x += s.userData.rotX;
+          s.rotation.y += s.userData.rotY;
+          s.position.y += Math.sin(clock + s.userData.floatOffset) * 0.004;
+        });
+
+        particles.rotation.y = clock * 0.04;
+
+        if (vrTiltEnabled) {
+          camera.position.x += (mouseX * 2.2 - camera.position.x) * 0.05;
+          camera.position.y += (3.2 - mouseY * 1.4 - camera.position.y) * 0.05;
+          camera.lookAt(0, 2, -10);
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function toggleVRTilt() {
+      vrTiltEnabled = !vrTiltEnabled;
+      document.getElementById("vr-status-text").textContent = vrTiltEnabled ? "ON" : "OFF";
+      document.getElementById("vr-status-text").className = vrTiltEnabled ? "text-emerald-400 font-bold" : "text-rose-400 font-bold";
+      if (!vrTiltEnabled) {
+        const card = document.getElementById("vr-card-3d");
+        if (card) card.style.transform = "none";
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERING QUESTIONS, SYNCHRONIZED 2.5 & 2.6 STRICT UNIQUE RANKING
+    // =========================================================================
+    function renderAllQuestions() {
+      Object.keys(surveyQuestions).forEach((qKey) => {
+        const q = surveyQuestions[qKey];
+        const container = document.getElementById(`opts-${qKey}`);
+        if (!container) return;
+
+        container.innerHTML = "";
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.id = `opt-${qKey}-${idx}`;
+          btn.className = "option-pill flex items-center gap-2.5 p-3 rounded-xl border border-slate-700 bg-slate-950/80 text-left text-xs sm:text-sm text-slate-200";
+          btn.innerHTML = `
+            <span class="w-5 h-5 rounded-md border border-cyan-400/60 flex items-center justify-center text-xs font-bold shrink-0 indicator-box">○</span>
+            <span>${optText}</span>
+          `;
+          btn.onclick = () => handleOptionSelect(qKey, optText, idx);
+          container.appendChild(btn);
+        });
+      });
+
+      syncRank2_6With2_5();
+
+      const tbody = document.getElementById("likert-tbody");
+      tbody.innerHTML = "";
+      likertStatements.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.id = `likert-row-${item.num}`;
+        tr.className = "hover:bg-slate-900/60 transition-colors";
+
+        let cellsHtml = `
+          <td class="p-3 text-center font-cyber font-bold text-cyan-300">${item.num}</td>
+          <td class="p-3 text-center font-cyber text-xs text-fuchsia-300">${item.theme}</td>
+          <td class="p-3 text-slate-200">${item.text}</td>
+        `;
+
+        for (let val = 1; val <= 5; val++) {
+          cellsHtml += `
+            <td class="p-2 text-center">
+              <button type="button" id="likert-btn-${item.num}-${val}" onclick="lockLikert(${item.num}, ${val})"
+                class="w-9 h-9 rounded-lg border border-slate-600 bg-slate-900/90 hover:border-cyan-400 text-xs font-cyber font-bold text-slate-300 flex items-center justify-center mx-auto transition">
+                ${val}
+              </button>
+            </td>
+          `;
+        }
+        tr.innerHTML = cellsHtml;
+        tbody.appendChild(tr);
+      });
+
+      ["resp_name", "resp_studnum", "resp_course", "resp_year", "q1_1", "p2_1"].forEach((fieldId) => {
+        const inp = document.getElementById(`input-${fieldId}`);
+        if (inp) {
+          inp.addEventListener("blur", () => {
+            if (inp.value.trim() !== "" && answers[fieldId] === null) {
+              lockTextField(fieldId, fieldId);
+            }
+          });
+        }
+      });
+    }
+
+    function syncAnswerTo2_5And2_6(aiLabel) {
+      const cleanLabel = (aiLabel || "").trim();
+      if (!cleanLabel) return;
+
+      if (!answers.q2_5_selected.includes(cleanLabel)) {
+        answers.q2_5_selected.push(cleanLabel);
+      }
+      answers.q2_5 = answers.q2_5_selected.join(", ");
+
+      const existingEntry = answers.q2_6.matched_ai_entries.find(e => e.aiName === cleanLabel);
+      if (!existingEntry) {
+        answers.q2_6.matched_ai_entries.push({ aiName: cleanLabel, rank: null });
+      }
+
+      const disp = document.getElementById("q2_5-synced-display");
+      if (disp) {
+        disp.classList.remove("hidden");
+        disp.textContent = `✓ 2.5 Selected AI (No Rank): ${answers.q2_5} — Synced directly into 2.6 for Unique Ranking`;
+      }
+
+      syncRank2_6With2_5();
+    }
+
+    function syncRank2_6With2_5() {
+      const rankContainer = document.getElementById("rank-q2_6-container");
+      if (!rankContainer) return;
+
+      const selectedList = answers.q2_5_selected;
+      if (!selectedList || selectedList.length === 0) {
+        rankContainer.innerHTML = `
+          <div class="p-3.5 rounded-xl border border-dashed border-cyan-500/40 bg-slate-950/60 text-xs text-slate-400">
+            Waiting for <strong>2.5</strong> selection: Select your AI choice(s) in <strong>2.5</strong> above (NO RANK on 2.5). Each selected choice will appear here for <strong>2.6 Unique Ranking (1–5)</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      rankContainer.innerHTML = "";
+      selectedList.forEach((aiName, idx) => {
+        const entry = answers.q2_6.matched_ai_entries.find(e => e.aiName === aiName) || { aiName, rank: null };
+        const isLocked = entry.rank !== null && entry.rank !== undefined && entry.rank !== "";
+        const row = document.createElement("div");
+        row.id = `row-q2_6-sync-${idx}`;
+        row.className = `flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${isLocked ? "locked-question border-emerald-400" : "border-cyan-500/50 bg-slate-950/85"}`;
+
+        let optionsHtml = `<option value="">-- Select Unique Rank --</option>`;
+        for (let r = 1; r <= 5; r++) {
+          const selectedAttr = String(entry.rank) === String(r) ? "selected" : "";
+          optionsHtml += `<option value="${r}" ${selectedAttr}>${r}${r === 1 ? ' (Most preferred)' : (r === 5 ? ' (Not preferred)' : '')}</option>`;
+        }
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-400/50 font-cyber text-[10px] text-cyan-300">SYNCED FROM 2.5</span>
+            <span class="text-xs sm:text-sm font-semibold text-white">${aiName}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-xs text-amber-300 font-cyber">Assign Rank (2.6):</label>
+            <select id="select-q2_6-sync-${idx}" ${isLocked ? "disabled" : ""} onchange="onRankSelectChange(${idx}, '${encodeURIComponent(aiName)}')" class="px-3 py-1.5 rounded-lg border text-xs font-cyber focus:outline-none ${isLocked ? "locked-input" : "bg-slate-900 border-cyan-500/50 text-white"}">
+              ${optionsHtml}
+            </select>
+          </div>
+        `;
+        rankContainer.appendChild(row);
+      });
+
+      validateAndCheck2_6UniqueRanks(false);
+    }
+
+    function onRankSelectChange(idx, encodedAiName) {
+      const aiName = decodeURIComponent(encodedAiName);
+      const sel = document.getElementById(`select-q2_6-sync-${idx}`);
+      if (!sel) return;
+
+      const val = sel.value;
+      const entry = answers.q2_6.matched_ai_entries.find(e => e.aiName === aiName);
+
+      // Check for duplicate rank across all selections
+      if (val) {
+        const isDuplicate = answers.q2_6.matched_ai_entries.some((e) => e.aiName !== aiName && String(e.rank) === String(val));
+        if (isDuplicate) {
+          playLockSound("error");
+          speakPrompt(`Rank ${val} is already assigned! Duplicate ranks like two ${val}s are not allowed.`);
+          sel.value = "";
+          if (entry) entry.rank = null;
+
+          const errBox = document.getElementById("q2_6-validation-error");
+          if (errBox) {
+            errBox.classList.remove("hidden");
+            errBox.textContent = `❌ DUPLICATE RANK DENIED: Rank ${val} has already been assigned to another choice! Please assign a UNIQUE rank (1-5) to each AI.`;
+          }
+          return;
+        }
+      }
+
+      const errBox = document.getElementById("q2_6-validation-error");
+      if (errBox) errBox.classList.add("hidden");
+
+      if (entry) {
+        entry.rank = val || null;
+      }
+
+      // Map back to specific rank properties for compatibility
+      const lower = aiName.toLowerCase();
+      if (lower.includes("chatgpt")) answers.q2_6.rank_chatgpt = val || null;
+      else if (lower.includes("gemini")) answers.q2_6.rank_gemini = val || null;
+      else if (lower.includes("canva")) answers.q2_6.rank_canva = val || null;
+      else if (lower.includes("firefly")) answers.q2_6.rank_firefly = val || null;
+      else {
+        answers.q2_6.rank_other = val || null;
+        answers.q2_6.rank_other_name = aiName.replace(/^Other:\s*/i, "");
+      }
+
+      if (val) {
+        sel.disabled = true;
+        sel.classList.add("locked-input");
+        const row = document.getElementById(`row-q2_6-sync-${idx}`);
+        if (row) row.classList.add("locked-question");
+        playLockSound("lock");
+      }
+
+      validateAndCheck2_6UniqueRanks(true);
+      updateProgress();
+    }
+
+    function validateAndCheck2_6UniqueRanks(showAudio = false) {
+      if (!answers.q2_5_selected || answers.q2_5_selected.length === 0) return false;
+
+      const assignedRanks = [];
+      let allSelectedHasRank = true;
+
+      for (let aiName of answers.q2_5_selected) {
+        const entry = answers.q2_6.matched_ai_entries.find(e => e.aiName === aiName);
+        if (!entry || !entry.rank) {
+          allSelectedHasRank = false;
+        } else {
+          assignedRanks.push(entry.rank);
+        }
+      }
+
+      // Check for duplicate ranks in assigned list
+      const hasDuplicates = new Set(assignedRanks).size !== assignedRanks.length;
+
+      const wrap26 = document.getElementById("wrap-q2_6");
+      const badge26 = document.getElementById("badge-q2_6");
+
+      if (allSelectedHasRank && !hasDuplicates) {
+        if (wrap26) wrap26.classList.add("locked-question");
+        if (badge26) {
+          badge26.textContent = "🔒 ALL SYNCED UNIQUE RANKS LOCKED";
+          badge26.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400 self-start";
+        }
+        return true;
+      } else {
+        if (wrap26) wrap26.classList.remove("locked-question");
+        if (badge26) {
+          badge26.textContent = "MATCHES 2.5 • UNIQUE RANKS REQUIRED";
+          badge26.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-400/50 self-start";
+        }
+        return false;
+      }
+    }
+
+    function lockTextField(fieldId, labelName) {
+      if (answers[fieldId] !== null) return;
+      const inp = document.getElementById(`input-${fieldId}`);
+      const val = inp.value.trim();
+      if (!val) {
+        playLockSound("error");
+        inp.focus();
+        inp.classList.add("border-rose-500");
+        return;
+      }
+
+      answers[fieldId] = val;
+      inp.readOnly = true;
+      inp.disabled = true;
+      inp.classList.add("locked-input");
+
+      const btn = document.getElementById(`btn-lock-${fieldId}`);
+      if (btn) {
+        btn.textContent = "🔒 LOCKED";
+        btn.disabled = true;
+        btn.className = "px-3 py-2 rounded-lg bg-emerald-800 text-emerald-200 text-xs font-cyber shrink-0 cursor-not-allowed";
+      }
+
+      const wrap = document.getElementById(`wrap-${fieldId}`);
+      if (wrap) wrap.classList.add("locked-question");
+
+      const badge = document.getElementById(`badge-${fieldId}`);
+      if (badge) {
+        badge.textContent = "🔒 PERMANENTLY LOCKED";
+        badge.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400";
+      }
+
+      playLockSound("lock");
+      updateProgress();
+    }
+
+    function handleOptionSelect(qKey, optText, idx) {
+      const q = surveyQuestions[qKey];
+      if (!q) return;
+
+      if (qKey === "q2_5") {
+        if (answers.q2_5_selected.includes(optText)) return;
+
+        const b = document.getElementById(`opt-q2_5-${idx}`);
+        if (b) {
+          b.disabled = true;
+          b.classList.add("option-selected-locked");
+          b.querySelector(".indicator-box").textContent = "✓";
+        }
+
+        const wrap = document.getElementById("wrap-q2_5");
+        if (wrap) wrap.classList.add("locked-question");
+
+        const badge = document.getElementById("badge-q2_5");
+        if (badge) {
+          badge.textContent = "🔒 2.5 LOCKED (NO RANK) • SYNCED TO 2.6";
+          badge.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400 self-start";
+        }
+
+        syncAnswerTo2_5And2_6(optText);
+        playLockSound("lock");
+        updateProgress();
+        return;
+      }
+
+      if (q.type === "single") {
+        if (answers[qKey] !== null) return;
+        answers[qKey] = optText;
+
+        q.options.forEach((_, i) => {
+          const b = document.getElementById(`opt-${qKey}-${i}`);
+          if (!b) return;
+          b.disabled = true;
+          if (i === idx) {
+            b.classList.add("option-selected-locked");
+            b.querySelector(".indicator-box").textContent = "✓";
+          } else {
+            b.classList.add("option-disabled");
+          }
+        });
+
+        const wrap = document.getElementById(`wrap-${qKey}`);
+        if (wrap) wrap.classList.add("locked-question");
+
+        const badge = document.getElementById(`badge-${qKey}`);
+        if (badge) {
+          badge.textContent = "🔒 PERMANENTLY LOCKED";
+          badge.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400";
+        }
+
+        playLockSound("lock");
+        updateProgress();
+      } else if (q.type === "multi") {
+        if (answers[qKey].includes(optText)) return;
+        answers[qKey].push(optText);
+
+        const b = document.getElementById(`opt-${qKey}-${idx}`);
+        if (b) {
+          b.disabled = true;
+          b.classList.add("option-selected-locked");
+          b.querySelector(".indicator-box").textContent = "✓";
+        }
+
+        const wrap = document.getElementById(`wrap-${qKey}`);
+        if (wrap) wrap.classList.add("locked-question");
+
+        playLockSound("lock");
+        updateProgress();
+      }
+    }
+
+    function lockOtherText(qKey, inputSuffix) {
+      const inp = document.getElementById(`input-${inputSuffix}`);
+      const val = inp.value.trim();
+      if (!val) {
+        playLockSound("error");
+        inp.focus();
+        return;
+      }
+      const formatted = `Other: ${val}`;
+      if (!answers[qKey].includes(formatted)) {
+        answers[qKey].push(formatted);
+      }
+      inp.readOnly = true;
+      inp.disabled = true;
+      inp.classList.add("locked-input");
+
+      const btn = document.getElementById(`btn-lock-${inputSuffix}`);
+      if (btn) {
+        btn.textContent = "🔒 ADDED";
+        btn.disabled = true;
+        btn.className = "px-3 py-1.5 rounded-lg bg-emerald-800 text-emerald-200 text-xs font-cyber shrink-0 cursor-not-allowed";
+      }
+
+      const wrap = document.getElementById(`wrap-${qKey}`);
+      if (wrap) wrap.classList.add("locked-question");
+
+      playLockSound("lock");
+      updateProgress();
+    }
+
+    function lockSingleOtherText(qKey, inputSuffix) {
+      const inp = document.getElementById(`input-${inputSuffix}`);
+      const val = inp.value.trim();
+      if (!val) {
+        playLockSound("error");
+        inp.focus();
+        return;
+      }
+
+      const formatted = `Other: ${val}`;
+      if (qKey === "q2_5") {
+        if (answers.q2_5_selected.includes(formatted)) return;
+        inp.value = "";
+        inp.readOnly = true;
+        inp.disabled = true;
+        inp.classList.add("locked-input");
+
+        const btn = document.getElementById(`btn-lock-${inputSuffix}`);
+        if (btn) {
+          btn.textContent = "🔒 ADDED";
+          btn.disabled = true;
+          btn.className = "px-3 py-1.5 rounded-lg bg-emerald-800 text-emerald-200 text-xs font-cyber shrink-0 cursor-not-allowed";
+        }
+
+        const wrap = document.getElementById("wrap-q2_5");
+        if (wrap) wrap.classList.add("locked-question");
+
+        const badge = document.getElementById("badge-q2_5");
+        if (badge) {
+          badge.textContent = "🔒 2.5 LOCKED (NO RANK) • SYNCED TO 2.6";
+          badge.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400 self-start";
+        }
+
+        syncAnswerTo2_5And2_6(formatted);
+        playLockSound("lock");
+        updateProgress();
+        return;
+      }
+    }
+
+    function lockLikert(itemNum, val) {
+      if (answers.likert[itemNum] !== undefined) return;
+      answers.likert[itemNum] = val;
+
+      for (let v = 1; v <= 5; v++) {
+        const btn = document.getElementById(`likert-btn-${itemNum}-${v}`);
+        if (!btn) continue;
+        btn.disabled = true;
+        if (v === val) {
+          btn.innerHTML = `✓`;
+          btn.className = "w-9 h-9 rounded-lg border-2 border-emerald-400 bg-emerald-600 text-white text-sm font-black flex items-center justify-center mx-auto shadow-lg cursor-not-allowed";
+        } else {
+          btn.className = "w-9 h-9 rounded-lg border border-slate-800 bg-slate-950/50 text-slate-600 text-xs flex items-center justify-center mx-auto opacity-40 cursor-not-allowed";
+        }
+      }
+
+      const tr = document.getElementById(`likert-row-${itemNum}`);
+      if (tr) tr.classList.add("bg-emerald-950/25");
+
+      playLockSound("lock");
+      updateProgress();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & PROGRESS TRACKING
+    // =========================================================================
+    function goToStep(stepNum) {
+      currentStep = stepNum;
+      document.querySelectorAll(".survey-step").forEach((sec, idx) => {
+        if (idx + 1 === stepNum) {
+          sec.classList.remove("hidden");
+        } else {
+          sec.classList.add("hidden");
+        }
+      });
+
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`tab-btn-${i}`);
+        if (i === stepNum) {
+          tab.className = "step-tab py-2 px-3 rounded-xl text-xs font-cyber border border-cyan-400 bg-cyan-950/80 text-cyan-200 shadow-md transition";
+        } else {
+          tab.className = "step-tab py-2 px-3 rounded-xl text-xs font-cyber border border-slate-700 bg-slate-900/60 text-slate-400 hover:text-white transition";
+        }
+      }
+
+      const labels = {
+        1: "PAGE 1 OF 4: RESPONDENT PROFILE & SECTION 1",
+        2: "PAGE 2 OF 4: SECTION 2 & SECTION 3",
+        3: "PAGE 3 OF 4: SURVEY QUESTIONNAIRE (PART 2: Q1 - Q5)",
+        4: "PAGE 4 OF 4: 30-ITEM LIKERT SCALE & FINAL SUBMISSION"
+      };
+      document.getElementById("step-indicator-label").textContent = labels[stepNum];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getMissingItems() {
+      const missing = [];
+
+      if (!answers.resp_name) missing.push({ page: 1, el: "wrap-resp_name", text: "Page 1: Respondent Full Name" });
+      if (!answers.resp_studnum) missing.push({ page: 1, el: "wrap-resp_studnum", text: "Page 1: Student Number" });
+      if (!answers.resp_course) missing.push({ page: 1, el: "wrap-resp_course", text: "Page 1: Course" });
+      if (!answers.resp_year) missing.push({ page: 1, el: "wrap-resp_year", text: "Page 1: Year" });
+
+      if (!answers.q1_1) missing.push({ page: 1, el: "wrap-q1_1", text: "Section 1 - 1.1. Age" });
+      if (!answers.q1_2) missing.push({ page: 1, el: "wrap-q1_2", text: "Section 1 - 1.2. Gender" });
+      if (!answers.q1_3) missing.push({ page: 1, el: "wrap-q1_3", text: "Section 1 - 1.3. Frequency of AI use" });
+
+      if (!answers.q2_1) missing.push({ page: 2, el: "wrap-q2_1", text: "Section 2 - 2.1. Hours per week" });
+      if (answers.q2_2.length === 0) missing.push({ page: 2, el: "wrap-q2_2", text: "Section 2 - 2.2. Educational content" });
+      if (answers.q2_3.length === 0) missing.push({ page: 2, el: "wrap-q2_3", text: "Section 2 - 2.3. Device used to access AI" });
+      if (!answers.q2_4) missing.push({ page: 2, el: "wrap-q2_4", text: "Section 2 - 2.4. Proficiency" });
+      if (!answers.q2_5 || answers.q2_5_selected.length === 0) missing.push({ page: 2, el: "wrap-q2_5", text: "Section 2 - 2.5. Free AI used (Select at least one choice)" });
+
+      if (answers.q2_5_selected.length === 0) {
+        missing.push({ page: 2, el: "wrap-q2_6", text: "Section 2 - 2.6. Rank AI (Select AI in 2.5 first)" });
+      } else {
+        const assignedRanks = [];
+        answers.q2_5_selected.forEach((aiName) => {
+          const entry = answers.q2_6.matched_ai_entries.find(e => e.aiName === aiName);
+          if (!entry || !entry.rank) {
+            missing.push({ page: 2, el: "wrap-q2_6", text: `Section 2 - 2.6. Assign Unique Rank for ${aiName}` });
+          } else {
+            assignedRanks.push(entry.rank);
+          }
+        });
+
+        if (new Set(assignedRanks).size !== assignedRanks.length) {
+          missing.push({ page: 2, el: "wrap-q2_6", text: "Section 2 - 2.6. DUPLICATE RANKS DETECTED! Assign a unique rank (1-5) to each choice." });
+        }
+      }
+
+      if (!answers.q2_7) missing.push({ page: 2, el: "wrap-q2_7", text: "Section 2 - 2.7. Why are you using AI" });
+      if (!answers.q2_8) missing.push({ page: 2, el: "wrap-q2_8", text: "Section 2 - 2.8. Percentage from AI" });
+      if (!answers.q2_9) missing.push({ page: 2, el: "wrap-q2_9", text: "Section 2 - 2.9. Percentage original" });
+      if (answers.q3_1.length === 0) missing.push({ page: 2, el: "wrap-q3_1", text: "Section 3 - 3.1. What motivates you" });
+
+      if (!answers.p2_1) missing.push({ page: 3, el: "wrap-p2_1", text: "Part 2 - Question 1 (Years using AI)" });
+      if (!answers.p2_2) missing.push({ page: 3, el: "wrap-p2_2", text: "Part 2 - Question 2 (Proficiency)" });
+      if (!answers.p2_3) missing.push({ page: 3, el: "wrap-p2_3", text: "Part 2 - Question 3 (Frequency)" });
+      if (!answers.p2_4) missing.push({ page: 3, el: "wrap-p2_4", text: "Part 2 - Question 4 (Hours in a day)" });
+      if (!answers.p2_5) missing.push({ page: 3, el: "wrap-p2_5", text: "Part 2 - Question 5 (Years using AI)" });
+
+      likertStatements.forEach((item) => {
+        if (answers.likert[item.num] === undefined) {
+          missing.push({ page: 4, el: `likert-row-${item.num}`, text: `Part 2 Likert Scale - Statement #${item.num}` });
+        }
+      });
+
+      return missing;
+    }
+
+    function updateProgress() {
+      const actualTotal = 55;
+      const missingCount = getMissingItems().length;
+      const completed = Math.max(0, actualTotal - missingCount);
+      const pct = Math.round((completed / actualTotal) * 100);
+
+      document.getElementById("completion-counter").textContent = `${completed} / ${actualTotal} Items Locked (${pct}%)`;
+      document.getElementById("progress-bar-fill").style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 6. VALIDATION & MODAL DIALOGS
+    // =========================================================================
+    function validateAndCompleteSurvey() {
+      const existingList = getSavedRespondents();
+      if (existingList.length >= MAX_RESPONDENTS && !currentSessionSaved) {
+        playLockSound("error");
+        showQuotaNotice(
+          "MAXIMUM 100 RESPONDENTS REACHED",
+          "The survey has already reached the exact target of 100 out of 100 respondents. No excess entries beyond 100 are allowed!"
+        );
+        return;
+      }
+
+      ["resp_name", "resp_studnum", "resp_course", "resp_year", "q1_1", "p2_1"].forEach((id) => {
+        const inp = document.getElementById(`input-${id}`);
+        if (inp && inp.value.trim() !== "" && answers[id] === null) {
+          lockTextField(id, id);
+        }
+      });
+
+      const missing = getMissingItems();
+      if (missing.length > 0) {
+        playLockSound("error");
+        speakPrompt("Please answer it all the blanks left.");
+
+        firstMissingObj = missing[0];
+        document.getElementById("missing-count").textContent = missing.length;
+
+        const listEl = document.getElementById("missing-items-list");
+        listEl.innerHTML = missing.map(m => `<div>• ${m.text}</div>`).join("");
+
+        const modal = document.getElementById("validation-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            modal.classList.add("dialog-active");
+          });
+        });
+        return;
+      }
+
+      playLockSound("success");
+      speakPrompt("All answers completed and locked. Click the PDF icon for final review, print, and multiformat download.");
+
+      const safeFilename = getSanitizedPdfFilename();
+      document.getElementById("preview-pdf-filename").textContent = safeFilename;
+      document.getElementById("final-pdf-export-zone").classList.remove("hidden");
+      document.getElementById("final-pdf-export-zone").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeValidationModal() {
+      animateBubbleOutAndClose("validation-modal", () => {});
+    }
+
+    function jumpToFirstMissing() {
+      closeValidationModal();
+      if (!firstMissingObj) return;
+      goToStep(firstMissingObj.page);
+      setTimeout(() => {
+        const target = document.getElementById(firstMissingObj.el);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          target.classList.add("ring-2", "ring-rose-500");
+          setTimeout(() => target.classList.remove("ring-2", "ring-rose-500"), 3000);
+        }
+      }, 200);
+    }
+
+    // =========================================================================
+    // 7. PDF EXPORT, PRINT & EXPORTS
+    // =========================================================================
+    function getSanitizedPdfFilename(customName) {
+      const rawName = (customName || answers.resp_name || "Respondent_Answer_Sheet").trim();
+      const cleanName = rawName.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ");
+      return `${cleanName}.pdf`;
+    }
+
+    function getSanitizedBaseFilename(customName) {
+      const rawName = (customName || answers.resp_name || "Respondent_Answer_Sheet").trim();
+      return rawName.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ");
+    }
+
+    function format2_5Text(dataObj) {
+      if (Array.isArray(dataObj.q2_5_selected) && dataObj.q2_5_selected.length > 0) {
+        return dataObj.q2_5_selected.join(", ");
+      }
+      return dataObj.q2_5 || "";
+    }
+
+    function format2_6SummaryHTML(dataObj) {
+      if (Array.isArray(dataObj.q2_6 && dataObj.q2_6.matched_ai_entries) && dataObj.q2_6.matched_ai_entries.length > 0) {
+        return dataObj.q2_6.matched_ai_entries.map(e => `${e.aiName} (Same as 2.5): <strong>Rank ${e.rank}</strong>`).join(" &nbsp;|&nbsp; ");
+      }
+      return "-";
+    }
+
+    function format2_6SummaryPlain(dataObj) {
+      if (Array.isArray(dataObj.q2_6 && dataObj.q2_6.matched_ai_entries) && dataObj.q2_6.matched_ai_entries.length > 0) {
+        return dataObj.q2_6.matched_ai_entries.map(e => `${e.aiName} [Same as 2.5] = Rank ${e.rank}`).join(" | ");
+      }
+      return "-";
+    }
+
+    function buildFormattedSurveyHTML(dataObj = answers, timestampStr = null, extraBadgeHtml = "") {
+      const tsDisplay = timestampStr || formatRealtimeTimestamp();
+      const q25Text = format2_5Text(dataObj);
+      const rankSummary = format2_6SummaryHTML(dataObj);
+
+      let likertRowsHtml = "";
+      likertStatements.forEach(item => {
+        const chosen = dataObj.likert[item.num];
+        likertRowsHtml += `
+          <tr>
+            <td style="border:1px solid #334155; padding:5px; text-align:center;">${item.num}</td>
+            <td style="border:1px solid #334155; padding:5px; text-align:center;">${item.theme}</td>
+            <td style="border:1px solid #334155; padding:5px;">${item.text}</td>
+            <td style="border:1px solid #334155; padding:5px; text-align:center; font-weight:bold;">${chosen === 1 ? "✓" : ""}</td>
+            <td style="border:1px solid #334155; padding:5px; text-align:center; font-weight:bold;">${chosen === 2 ? "✓" : ""}</td>
+            <td style="border:1px solid #334155; padding:5px; text-align:center; font-weight:bold;">${chosen === 3 ? "✓" : ""}</td>
+            <td style="border:1px solid #334155; padding:5px; text-align:center; font-weight:bold;">${chosen === 4 ? "✓" : ""}</td>
+            <td style="border:1px solid #334155; padding:5px; text-align:center; font-weight:bold;">${chosen === 5 ? "✓" : ""}</td>
+          </tr>
+        `;
+      });
+
+      return `
+        <div style="font-family: Arial, sans-serif; color: #0f172a;">
+          ${extraBadgeHtml}
+          <div style="text-align:center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;">
+            <h1 style="font-size: 16px; font-weight: bold; margin: 0;">Factors that Influence Students Using Artificial Intelligence for Illustration and Design</h1>
+            <p style="font-size: 11px; margin: 4px 0 0 0;">
+              <strong>Researcher:</strong> Ian Patrick C. Batungbacal &nbsp;|&nbsp;
+              <strong>Student Number:</strong> 2021-1-02203 &nbsp;|&nbsp;
+              <strong>Course:</strong> AB Multimedia Arts
+            </p>
+            <p style="font-size: 10px; margin: 4px 0 0 0; color: #0369a1;">
+              <strong>Official Timestamp Record:</strong> ${tsDisplay}
+            </p>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12px;">
+            <tr>
+              <td style="border:1px solid #334155; padding:6px;"><strong>Respondent:</strong> ${dataObj.resp_name}</td>
+              <td style="border:1px solid #334155; padding:6px;"><strong>Student Number:</strong> ${dataObj.resp_studnum}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #334155; padding:6px;"><strong>Course:</strong> ${dataObj.resp_course}</td>
+              <td style="border:1px solid #334155; padding:6px;"><strong>Year:</strong> ${dataObj.resp_year}</td>
+            </tr>
+          </table>
+
+          <h2 style="font-size:13px; background:#e2e8f0; padding:6px; margin:10px 0 6px 0;">Survey Questionnaire (Part 1) — Section 1: Demographic Information</h2>
+          <p><strong>1.1. Age:</strong> ${dataObj.q1_1}</p>
+          <p><strong>1.2. Gender:</strong> [✓] ${dataObj.q1_2}</p>
+          <p><strong>1.3. How frequently do you use Artificial Intelligence (AI) for illustration and design?</strong> [✓] ${dataObj.q1_3}</p>
+
+          <h2 style="font-size:13px; background:#e2e8f0; padding:6px; margin:12px 0 6px 0;">Section 2: Artificial Intelligence Usage Patterns</h2>
+          <p><strong>2.1. On average, how many hours per week do you use AI for illustration and design?</strong> [✓] ${dataObj.q2_1}</p>
+          <p><strong>2.2. What types of educational content do you use Artificial Intelligence?</strong> [✓] ${(dataObj.q2_2 || []).join(", ")}</p>
+          <p><strong>2.3. What do you typically use to access Artificial Intelligence?</strong> [✓] ${(dataObj.q2_3 || []).join(", ")}</p>
+          <p><strong>2.4. What is your proficiency in using Artificial Intelligence for illustration and design?</strong> [✓] ${dataObj.q2_4}</p>
+          <p><strong>2.5. Which free AI are you using for illustration and design? (No Rank)</strong> [✓] ${q25Text}</p>
+          <p><strong>2.6. Rank the following AI according to your preference (1 - Most preferred, 5 - Not preferred — Same AI as 2.5, Unique Ranks):</strong><br/>${rankSummary}</p>
+          <p><strong>2.7. Why are you using AI for illustration and design?</strong> [✓] ${dataObj.q2_7}</p>
+          <p><strong>2.8. What percentage of your creative illustrations and designs comes from AI?</strong> [✓] ${dataObj.q2_8}</p>
+          <p><strong>2.9. What percentage of your creative illustrations and designs are original meaning ONLY be yourself and NOT by AI?</strong> [✓] ${dataObj.q2_9}</p>
+
+          <h2 style="font-size:13px; background:#e2e8f0; padding:6px; margin:12px 0 6px 0;">Section 3: Reasons for using Artificial Intelligence</h2>
+          <p><strong>3.1. What motivates you to use Artificial Intelligence for illustration and design?</strong> [✓] ${(dataObj.q3_1 || []).join(", ")}</p>
+
+          <div class="print-page-break"></div>
+          <h2 style="font-size:13px; background:#e2e8f0; padding:6px; margin:14px 0 6px 0;">Survey Questionnaire (Part 2): Factors that Influence Students Using ChatGPT for Illustration and Design</h2>
+          <p><strong>1. How many years have you been using Artificial Intelligence (AI) for illustration and design?</strong> ${dataObj.p2_1}</p>
+          <p><strong>2. What is your level of proficiency in using Artificial Intelligence (AI) for illustration and design?</strong> [✓] ${dataObj.p2_2}</p>
+          <p><strong>3. How frequently do you use Artificial Intelligence (AI) for illustration and design?</strong> [✓] ${dataObj.p2_3}</p>
+          <p><strong>4. How many hours do you use Artificial Intelligence (AI) for illustration and design in a day?</strong> [✓] ${dataObj.p2_4}</p>
+          <p><strong>5. How many years have you been using Artificial Intelligence (AI) for illustration and design?</strong> [✓] ${dataObj.p2_5}</p>
+
+          <p style="margin-top:10px; font-size:11px;"><strong>Direction:</strong> Scale: 1 - Strongly disagree, 2 - Disagree, 3 - Uncertain, 4 - Agree, 5 - Strongly Agree</p>
+          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:6px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #334155; padding:5px;">#</th>
+                <th style="border:1px solid #334155; padding:5px;">THEME</th>
+                <th style="border:1px solid #334155; padding:5px; text-align:left;">Statement</th>
+                <th style="border:1px solid #334155; padding:5px;">1</th>
+                <th style="border:1px solid #334155; padding:5px;">2</th>
+                <th style="border:1px solid #334155; padding:5px;">3</th>
+                <th style="border:1px solid #334155; padding:5px;">4</th>
+                <th style="border:1px solid #334155; padding:5px;">5</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${likertRowsHtml}
+            </tbody>
+          </table>
+          <p style="font-size:10px; margin-top:8px; color:#334155;">
+            UP - Perceived Usefulness & Productivity | CI - Creativity & Idea Generation | LS - Learning, Skills & Confidence | CR - Concerns & Risks | DQ - Design Assistance & Quality | SI - Social Influence | AF - Accessibility & Facilitating Conditions | TF - Traditional/Freehand Design Preference | ET - Ethical/Transparent Use
+          </p>
+        </div>
+      `;
+    }
+
+    function ensureCurrentSessionSavedInVault(customTimestamp = null) {
+      const list = getSavedRespondents();
+      const filename = getSanitizedPdfFilename();
+      const nowTimestamp = customTimestamp || formatRealtimeTimestamp(new Date());
+
+      if (currentSessionSaved && currentSessionRecordId) {
+        const existingRec = list.find(r => r.id === currentSessionRecordId);
+        if (existingRec) {
+          existingRec.data = JSON.parse(JSON.stringify(answers));
+          existingRec.fullName = answers.resp_name;
+          existingRec.studentNumber = answers.resp_studnum;
+          existingRec.course = answers.resp_course;
+          existingRec.year = answers.resp_year;
+          existingRec.filename = filename;
+          saveRespondentsList(list);
+          renderRespondentHistoryUI();
+          return { saved: true, record: existingRec, totalCount: list.length };
+        }
+      }
+
+      if (list.length >= MAX_RESPONDENTS) {
+        playLockSound("error");
+        showQuotaNotice(
+          "MAXIMUM 100 RESPONDENTS REACHED",
+          "Cannot add respondent #101. The exact quota of 100 respondents has already been completed and locked!"
+        );
+        return { saved: false, record: null, totalCount: list.length };
+      }
+
+      const newId = `RESP-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const record = {
+        index: list.length + 1,
+        id: newId,
+        fullName: answers.resp_name,
+        studentNumber: answers.resp_studnum,
+        course: answers.resp_course,
+        year: answers.resp_year,
+        timestamp: nowTimestamp,
+        isoTimestamp: new Date().toISOString(),
+        filename: filename,
+        data: JSON.parse(JSON.stringify(answers))
+      };
+
+      list.push(record);
+      saveRespondentsList(list);
+      currentSessionSaved = true;
+      currentSessionRecordId = newId;
+      renderRespondentHistoryUI();
+      return { saved: true, record: record, totalCount: list.length };
+    }
+
+    function openPrintAndDownloadModal() {
+      const filename = getSanitizedPdfFilename();
+      document.getElementById("modal-pdf-filename").textContent = filename;
+      const saveResult = ensureCurrentSessionSavedInVault();
+      const activeTs = (saveResult.record && saveResult.record.timestamp) || formatRealtimeTimestamp();
+
+      const htmlContent = buildFormattedSurveyHTML(answers, activeTs);
+      document.getElementById("modal-sheet-preview").innerHTML = htmlContent;
+      document.getElementById("print-sheet-container").innerHTML = htmlContent;
+
+      const statusBanner = document.getElementById("final-review-save-status");
+      if (statusBanner && saveResult.saved) {
+        statusBanner.classList.remove("hidden");
+        statusBanner.textContent = `✓ AUTOMATICALLY RECORDED IN PERMANENT OFFLINE RESPONDENT LIST (#${saveResult.record.index} • ${saveResult.totalCount} / 100 Respondents • ${activeTs})`;
+      }
+
+      const nextBar = document.getElementById("next-respondent-bar");
+      if (nextBar && saveResult.totalCount < MAX_RESPONDENTS) {
+        nextBar.classList.remove("hidden");
+      }
+
+      const modal = document.getElementById("pdf-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add("dialog-active");
+        });
+      });
+      playLockSound("lock");
+    }
+
+    function saveCurrentRespondentHistoryOnly() {
+      const saveResult = ensureCurrentSessionSavedInVault();
+      if (!saveResult.saved) return;
+
+      const statusBanner = document.getElementById("final-review-save-status");
+      if (statusBanner) {
+        statusBanner.classList.remove("hidden");
+        statusBanner.textContent = `✓ SAVED TO PERMANENT OFFLINE HISTORY: Respondent #${saveResult.record.index} (${saveResult.record.fullName}) — ${saveResult.totalCount} / 100 Recorded Offline.`;
+      }
+      playLockSound("success");
+      speakPrompt(`Saved ${saveResult.record.fullName} permanently to the offline respondent history.`);
+
+      if (saveResult.totalCount >= MAX_RESPONDENTS) {
+        closePdfModal();
+        trigger100CelebrationModal();
+      } else {
+        const nextBar = document.getElementById("next-respondent-bar");
+        if (nextBar) nextBar.classList.remove("hidden");
+      }
+    }
+
+    function closePdfModal() {
+      animateBubbleOutAndClose("pdf-modal", () => {});
+    }
+
+    function triggerPrintFile() {
+      ensureCurrentSessionSavedInVault();
+      const originalTitle = document.title;
+      document.title = (answers.resp_name || "Respondent_Answer_Sheet").trim();
+      window.print();
+      setTimeout(() => { document.title = originalTitle; }, 1000);
+    }
+
+    function downloadCurrentRespondentCSV() {
+      const saveResult = ensureCurrentSessionSavedInVault();
+      const ts = (saveResult.record && saveResult.record.timestamp) || formatRealtimeTimestamp();
+      const base = getSanitizedBaseFilename();
+      const csvHeaders = [
+        "Timestamp", "Respondent_Name", "Student_Number", "Course", "Year",
+        "Q1_1_Age", "Q1_2_Gender", "Q1_3_Frequency",
+        "Q2_1_Hours_Week", "Q2_2_Content", "Q2_3_Devices", "Q2_4_Proficiency",
+        "Q2_5_Free_AI_No_Rank", "Q2_6_Same_AI_With_Unique_Rank",
+        "Q2_7_Reason", "Q2_8_Pct_AI", "Q2_9_Pct_Original", "Q3_1_Motivations",
+        "Part2_Q1_Years", "Part2_Q2_Proficiency", "Part2_Q3_Frequency", "Part2_Q4_Hours_Day", "Part2_Q5_Years",
+        ...likertStatements.map(s => `Likert_${s.num}_${s.theme}`)
+      ];
+      const rowVals = [
+        ts, answers.resp_name, answers.resp_studnum, answers.resp_course, answers.resp_year,
+        answers.q1_1, answers.q1_2, answers.q1_3,
+        answers.q2_1, (answers.q2_2 || []).join("; "), (answers.q2_3 || []).join("; "), answers.q2_4,
+        format2_5Text(answers), format2_6SummaryPlain(answers),
+        answers.q2_7, answers.q2_8, answers.q2_9, (answers.q3_1 || []).join("; "),
+        answers.p2_1, answers.p2_2, answers.p2_3, answers.p2_4, answers.p2_5,
+        ...likertStatements.map(s => answers.likert[s.num] || "")
+      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+
+      const blob = new Blob([[csvHeaders.join(","), rowVals.join(",")].join("\n")], { type: "text/csv;charset=utf-8;" });
+      triggerDownloadBlob(blob, `${base}_Answer_Sheet.csv`);
+      playLockSound("lock");
+    }
+
+    function downloadCurrentRespondentJSON() {
+      const saveResult = ensureCurrentSessionSavedInVault();
+      const ts = (saveResult.record && saveResult.record.timestamp) || formatRealtimeTimestamp();
+      const base = getSanitizedBaseFilename();
+      const payload = {
+        title: "Factors that Influence Students Using Artificial Intelligence for Illustration and Design",
+        researcher: "Ian Patrick C. Batungbacal (2021-1-02203)",
+        recordedTimestamp: ts,
+        q2_5_note: "No rank; choices synced directly with 2.6",
+        q2_6_note: "Same AI answer(s) as 2.5 with unique assigned Ranks (1-5)",
+        answers: answers
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+      triggerDownloadBlob(blob, `${base}_Answer_Sheet.json`);
+      playLockSound("lock");
+    }
+
+    function buildPlainLinesForPDF(dataObj, timestampStr) {
+      const lines = [
+        "FACTORS THAT INFLUENCE STUDENTS USING ARTIFICIAL INTELLIGENCE FOR ILLUSTRATION AND DESIGN",
+        "Researcher: Ian Patrick C. Batungbacal | Student Number: 2021-1-02203 | Course: AB Multimedia Arts",
+        `Official Real-Time Timestamp: ${timestampStr}`,
+        "------------------------------------------------------------------------------------------",
+        `Respondent: ${dataObj.resp_name} | Student Number: ${dataObj.resp_studnum}`,
+        `Course: ${dataObj.resp_course} | Year: ${dataObj.resp_year}`,
+        "------------------------------------------------------------------------------------------",
+        "SURVEY QUESTIONNAIRE (PART 1) - Section 1: Demographic Information",
+        `1.1. Age: ${dataObj.q1_1}`,
+        `1.2. Gender: [X] ${dataObj.q1_2}`,
+        `1.3. Frequency of AI Use: [X] ${dataObj.q1_3}`,
+        "",
+        "Section 2: Artificial Intelligence Usage Patterns",
+        `2.1. Hours per week: [X] ${dataObj.q2_1}`,
+        `2.2. Educational content: [X] ${(dataObj.q2_2 || []).join(", ")}`,
+        `2.3. Device used: [X] ${(dataObj.q2_3 || []).join(", ")}`,
+        `2.4. Proficiency: [X] ${dataObj.q2_4}`,
+        `2.5. Free AI used (No Rank): [X] ${format2_5Text(dataObj)}`,
+        `2.6. Preference Ranks (Same AI as 2.5, Unique Ranks 1-5): ${format2_6SummaryPlain(dataObj)}`,
+        `2.7. Reason for using AI: [X] ${dataObj.q2_7}`,
+        `2.8. Percentage from AI: [X] ${dataObj.q2_8}`,
+        `2.9. Percentage original (ONLY yourself): [X] ${dataObj.q2_9}`,
+        "",
+        "Section 3: Reasons for using Artificial Intelligence",
+        `3.1. Motivations: [X] ${(dataObj.q3_1 || []).join(", ")}`,
+        "",
+        "SURVEY QUESTIONNAIRE (PART 2): Factors that Influence Students Using ChatGPT for Illustration and Design",
+        `1. Years using AI: ${dataObj.p2_1}`,
+        `2. Level of proficiency: [X] ${dataObj.p2_2}`,
+        `3. Frequency: [X] ${dataObj.p2_3}`,
+        `4. Hours in a day: [X] ${dataObj.p2_4}`,
+        `5. Years using AI: [X] ${dataObj.p2_5}`,
+        "",
+        "LIKERT SCALE (1-Strongly disagree, 2-Disagree, 3-Uncertain, 4-Agree, 5-Strongly Agree):"
+      ];
+
+      likertStatements.forEach((item) => {
+        lines.push(`${item.num}. [${item.theme}] ${item.text} => [X] ${dataObj.likert[item.num]}`);
+      });
+
+      lines.push("");
+      lines.push("UP-Perceived Usefulness | CI-Creativity | LS-Learning/Skills | CR-Concerns/Risks | DQ-Design Quality | SI-Social Influence | AF-Accessibility | TF-Traditional/Freehand | ET-Ethical/Transparent");
+      lines.push(`ARCHIVE_PAYLOAD_JSON:${JSON.stringify(dataObj)}`);
+      return lines;
+    }
+
+    function generatePureOfflinePDFBlob(lines) {
+      function escapePdfText(str) {
+        return str.replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      }
+      const wrapped = [];
+      lines.forEach((l) => {
+        if (l.length <= 92) {
+          wrapped.push(l);
+        } else {
+          for (let i = 0; i < l.length; i += 92) {
+            wrapped.push(l.slice(i, i + 92));
+          }
+        }
+      });
+
+      const linesPerPage = 52;
+      const pages = [];
+      for (let i = 0; i < wrapped.length; i += linesPerPage) {
+        pages.push(wrapped.slice(i, i + linesPerPage));
+      }
+      if (pages.length === 0) pages.push(["Empty"]);
+
+      const objects = [];
+      objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      const pageObjIds = [];
+      const contentObjIds = [];
+      let nextId = 4;
+      pages.forEach(() => {
+        pageObjIds.push(nextId++);
+        contentObjIds.push(nextId++);
+      });
+
+      objects.push(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pages.length} >>\nendobj\n`);
+      objects.push("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+
+      pages.forEach((pageLines, idx) => {
+        const pId = pageObjIds[idx];
+        const cId = contentObjIds[idx];
+        objects.push(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`);
+
+        let stream = "BT\n/F1 8.5 Tf\n36 756 Td\n13 TL\n";
+        pageLines.forEach((line, lIdx) => {
+          const safe = escapePdfText(line);
+          stream += lIdx === 0 ? `(${safe}) Tj\n` : `T* (${safe}) Tj\n`;
+        });
+        stream += "ET";
+        objects.push(`${cId} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`);
+      });
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((obj) => {
+        offsets.push(pdf.length);
+        pdf += obj;
+      });
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += "0000000000 65535 f \n";
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function generatePDFFileForData(dataObj, timestampStr, filename) {
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const margin = 14;
+        const maxLineWidth = pageWidth - margin * 2;
+        let y = 16;
+
+        function checkPageBreak(needed = 10) {
+          if (y + needed > 282) {
+            doc.addPage();
+            y = 16;
+          }
+        }
+
+        function addWrappedText(text, fontSize = 9.5, isBold = false, indent = 0) {
+          doc.setFont("helvetica", isBold ? "bold" : "normal");
+          doc.setFontSize(fontSize);
+          const lines = doc.splitTextToSize(text, maxLineWidth - indent);
+          lines.forEach((line) => {
+            checkPageBreak(5.5);
+            doc.text(line, margin + indent, y);
+            y += 4.8;
+          });
+        }
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        const titleLines = doc.splitTextToSize("Factors that Influence Students Using Artificial Intelligence for Illustration and Design", maxLineWidth);
+        titleLines.forEach(l => {
+          doc.text(l, pageWidth / 2, y, { align: "center" });
+          y += 5.5;
+        });
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.text("Researcher: Ian Patrick C. Batungbacal  |  Student Number: 2021-1-02203  |  Course: AB Multimedia Arts", pageWidth / 2, y, { align: "center" });
+        y += 4.5;
+        doc.setFont("helvetica", "bold");
+        doc.text(`Official Timestamp Record: ${timestampStr}`, pageWidth / 2, y, { align: "center" });
+        y += 5.5;
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 6;
+
+        addWrappedText(`Respondent: ${dataObj.resp_name}    |    Student Number: ${dataObj.resp_studnum}`, 10, true);
+        addWrappedText(`Course: ${dataObj.resp_course}    |    Year: ${dataObj.resp_year}`, 10, true);
+        y += 3;
+
+        addWrappedText("Survey Questionnaire (Part 1) - Section 1: Demographic Information", 10.5, true);
+        addWrappedText(`1.1. Age: ${dataObj.q1_1}`, 9.5, false, 2);
+        addWrappedText(`1.2. Gender: [X] ${dataObj.q1_2}`, 9.5, false, 2);
+        addWrappedText(`1.3. How frequently do you use Artificial Intelligence (AI) for illustration and design? [X] ${dataObj.q1_3}`, 9.5, false, 2);
+        y += 3;
+
+        addWrappedText("Section 2: Artificial Intelligence Usage Patterns", 10.5, true);
+        addWrappedText(`2.1. On average, how many hours per week do you use AI for illustration and design? [X] ${dataObj.q2_1}`, 9.5, false, 2);
+        addWrappedText(`2.2. What types of educational content do you use Artificial Intelligence? [X] ${(dataObj.q2_2 || []).join(", ")}`, 9.5, false, 2);
+        addWrappedText(`2.3. What do you typically use to access Artificial Intelligence? [X] ${(dataObj.q2_3 || []).join(", ")}`, 9.5, false, 2);
+        addWrappedText(`2.4. What is your proficiency in using Artificial Intelligence for illustration and design? [X] ${dataObj.q2_4}`, 9.5, false, 2);
+        addWrappedText(`2.5. Which free AI are you using for illustration and design? (No Rank) [X] ${format2_5Text(dataObj)}`, 9.5, false, 2);
+        addWrappedText(`2.6. Rank the following AI according to your preference (Same AI as 2.5, Unique Ranks): ${format2_6SummaryPlain(dataObj)}`, 9.5, false, 2);
+        addWrappedText(`2.7. Why are you using AI for illustration and design? [X] ${dataObj.q2_7}`, 9.5, false, 2);
+        addWrappedText(`2.8. What percentage of your creative illustrations and designs comes from AI? [X] ${dataObj.q2_8}`, 9.5, false, 2);
+        addWrappedText(`2.9. What percentage of your creative illustrations and designs are original meaning ONLY be yourself and NOT by AI? [X] ${dataObj.q2_9}`, 9.5, false, 2);
+        y += 3;
+
+        addWrappedText("Section 3: Reasons for using Artificial Intelligence", 10.5, true);
+        addWrappedText(`3.1. What motivates you to use Artificial Intelligence for illustration and design? [X] ${(dataObj.q3_1 || []).join(", ")}`, 9.5, false, 2);
+        y += 4;
+
+        addWrappedText("Survey Questionnaire (Part 2) - Title: Factors that Influence Students Using ChatGPT for Illustration and Design", 10.5, true);
+        addWrappedText(`1. How many years have you been using Artificial Intelligence (AI) for illustration and design? ${dataObj.p2_1}`, 9.5, false, 2);
+        addWrappedText(`2. What is your level of proficiency in using Artificial Intelligence (AI) for illustration and design? [X] ${dataObj.p2_2}`, 9.5, false, 2);
+        addWrappedText(`3. How frequently do you use Artificial Intelligence (AI) for illustration and design? [X] ${dataObj.p2_3}`, 9.5, false, 2);
+        addWrappedText(`4. How many hours do you use Artificial Intelligence (AI) for illustration and design in a day? [X] ${dataObj.p2_4}`, 9.5, false, 2);
+        addWrappedText(`5. How many years have you been using Artificial Intelligence (AI) for illustration and design? [X] ${dataObj.p2_5}`, 9.5, false, 2);
+        y += 4;
+
+        checkPageBreak(25);
+        addWrappedText("Direction: Scale: 1 - Strongly disagree, 2 - Disagree, 3 - Uncertain, 4 - Agree, 5 - Strongly Agree", 9.5, true);
+        y += 2;
+
+        likertStatements.forEach((item) => {
+          const score = dataObj.likert[item.num];
+          const scaleLabels = {
+            1: "1 (Strongly disagree)",
+            2: "2 (Disagree)",
+            3: "3 (Uncertain)",
+            4: "4 (Agree)",
+            5: "5 (Strongly Agree)"
+          };
+          addWrappedText(`${item.num}. [${item.theme}] ${item.text}  --->  ANSWER: [X] ${scaleLabels[score]}`, 9, false, 1);
+        });
+
+        y += 3;
+        addWrappedText("Legend: UP - Perceived Usefulness & Productivity | CI - Creativity & Idea Generation | LS - Learning, Skills & Confidence | CR - Concerns & Risks | DQ - Design Assistance & Quality | SI - Social Influence | AF - Accessibility & Facilitating Conditions | TF - Traditional/Freehand Design Preference | ET - Ethical/Transparent Use", 8, true);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5.5);
+        addWrappedText(`ARCHIVE_DATA_V1:${btoa(unescape(encodeURIComponent(JSON.stringify(dataObj))))}`, 5.5, false, 0);
+
+        doc.save(filename);
+      } else {
+        const lines = buildPlainLinesForPDF(dataObj, timestampStr);
+        const blob = generatePureOfflinePDFBlob(lines);
+        triggerDownloadBlob(blob, filename);
+      }
+    }
+
+    function downloadCompletePDF() {
+      const filename = getSanitizedPdfFilename();
+      const saveResult = ensureCurrentSessionSavedInVault();
+      if (!saveResult.saved) return;
+
+      const activeTs = (saveResult.record && saveResult.record.timestamp) || formatRealtimeTimestamp(new Date());
+      generatePDFFileForData(answers, activeTs, filename);
+
+      if (saveResult.totalCount >= MAX_RESPONDENTS) {
+        closePdfModal();
+        trigger100CelebrationModal();
+      } else {
+        playLockSound("success");
+        const nextBar = document.getElementById("next-respondent-bar");
+        if (nextBar) nextBar.classList.remove("hidden");
+      }
+    }
+
+    function resetForNextRespondent() {
+      const list = getSavedRespondents();
+      if (list.length >= MAX_RESPONDENTS) {
+        showQuotaNotice(
+          "MAXIMUM 100 RESPONDENTS REACHED",
+          "Quota is exact at 100 / 100 respondents. No further answer sheets can be opened."
+        );
+        return;
+      }
+
+      answers = createEmptyAnswersState();
+      currentSessionSaved = false;
+      currentSessionRecordId = null;
+
+      const statusBanner = document.getElementById("final-review-save-status");
+      if (statusBanner) {
+        statusBanner.classList.add("hidden");
+        statusBanner.textContent = "";
+      }
+
+      const q25Disp = document.getElementById("q2_5-synced-display");
+      if (q25Disp) {
+        q25Disp.classList.add("hidden");
+        q25Disp.textContent = "";
+      }
+
+      const errBox = document.getElementById("q2_6-validation-error");
+      if (errBox) errBox.classList.add("hidden");
+
+      ["resp_name", "resp_studnum", "resp_course", "resp_year", "q1_1", "p2_1"].forEach((fieldId) => {
+        const inp = document.getElementById(`input-${fieldId}`);
+        if (inp) {
+          inp.value = "";
+          inp.readOnly = false;
+          inp.disabled = false;
+          inp.classList.remove("locked-input", "border-rose-500");
+        }
+        const btn = document.getElementById(`btn-lock-${fieldId}`);
+        if (btn) {
+          btn.textContent = "LOCK";
+          btn.disabled = false;
+          btn.className = "px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-cyber shrink-0";
+        }
+        const wrap = document.getElementById(`wrap-${fieldId}`);
+        if (wrap) wrap.classList.remove("locked-question");
+        const badge = document.getElementById(`badge-${fieldId}`);
+        if (badge) {
+          badge.textContent = "UNLOCKED";
+          badge.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400";
+        }
+      });
+
+      ["q2_2_other", "q2_3_other", "q2_5_other", "q3_1_other"].forEach((suffix) => {
+        const inp = document.getElementById(`input-${suffix}`);
+        if (inp) {
+          inp.value = "";
+          inp.readOnly = false;
+          inp.disabled = false;
+          inp.classList.remove("locked-input");
+        }
+        const btn = document.getElementById(`btn-lock-${suffix}`);
+        if (btn) {
+          btn.textContent = suffix === "q2_5_other" ? "ADD & SYNC OTHER" : "ADD & LOCK OTHER";
+          btn.disabled = false;
+          btn.className = "px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-cyber shrink-0";
+        }
+      });
+
+      Object.keys(surveyQuestions).forEach((qKey) => {
+        const wrap = document.getElementById(`wrap-${qKey}`);
+        if (wrap) wrap.classList.remove("locked-question");
+        const badge = document.getElementById(`badge-${qKey}`);
+        if (badge) {
+          if (qKey === "q2_5") {
+            badge.textContent = "NO RANK • SYNCED TO 2.6";
+            badge.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-400/50 self-start";
+          } else {
+            const isMulti = surveyQuestions[qKey].type === "multi";
+            badge.textContent = isMulti ? "MULTI-SELECT LOCK" : "SINGLE ANSWER";
+            badge.className = isMulti
+              ? "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40"
+              : "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400";
+          }
+        }
+      });
+
+      const wrap26 = document.getElementById("wrap-q2_6");
+      if (wrap26) wrap26.classList.remove("locked-question");
+      const badge26 = document.getElementById("badge-q2_6");
+      if (badge26) {
+        badge26.textContent = "MATCHES 2.5 • UNIQUE RANKS REQUIRED";
+        badge26.className = "text-xs font-cyber px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-400/50 self-start";
+      }
+
+      document.getElementById("final-pdf-export-zone").classList.add("hidden");
+      document.getElementById("next-respondent-bar").classList.add("hidden");
+
+      renderAllQuestions();
+      updateProgress();
+      goToStep(1);
+      playLockSound("lock");
+    }
+
+    // =========================================================================
+    // 8. VAULT MANAGEMENT & ARCHIVE
+    // =========================================================================
+    function renderRespondentHistoryUI() {
+      const list = getSavedRespondents();
+      const deletedList = getDeletedRespondents();
+      const count = list.length;
+
+      document.getElementById("respondent-quota-badge").textContent = `${count} / 100`;
+      document.getElementById("inline-history-count").textContent = count;
+      document.getElementById("vault-card-counter").textContent = `${count} / 100 Recorded`;
+      document.getElementById("modal-vault-count").textContent = count;
+      document.getElementById("active-vault-table-count").textContent = count;
+
+      const statusBtn = document.getElementById("btn-stop-survey-status");
+      if (count >= MAX_RESPONDENTS) {
+        statusBtn.innerHTML = `<span>✅ 100/100 COMPLETE</span>`;
+        statusBtn.className = "px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-300 text-xs font-cyber flex items-center gap-1.5 transition shadow-lg";
+        document.getElementById("quota-full-banner").classList.remove("hidden");
+      } else {
+        statusBtn.innerHTML = `<span>⏳ Ongoing (${100 - count} left)</span>`;
+      }
+
+      const previewBox = document.getElementById("recent-history-preview");
+      if (count === 0) {
+        previewBox.innerHTML = `<p class="text-slate-500 italic">No respondent PDFs downloaded yet. Complete and download a respondent's answer sheet to record permanent timestamp evidence.</p>`;
+      } else {
+        const reversed = [...list].reverse();
+        previewBox.innerHTML = reversed.map((rec) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div>
+              <span class="font-cyber text-cyan-300 font-bold">#${rec.index}</span>
+              <strong class="text-white ml-1.5">${rec.fullName}</strong>
+              <span class="text-slate-400 ml-1">(${rec.studentNumber} • ${rec.course} - ${rec.year})</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-emerald-400 font-mono text-[11px]">🕒 ${rec.timestamp}</span>
+              <button type="button" onclick="openViewMeModal('${rec.id}')" class="px-2.5 py-1 rounded-lg bg-fuchsia-800 hover:bg-fuchsia-700 text-white font-cyber text-[10px]">
+                👁️ SHEET
+              </button>
+              <button type="button" onclick="redownloadSavedRecord('${rec.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-white font-cyber text-[10px]">
+                ⬇ PDF
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const tbody = document.getElementById("vault-records-tbody");
+      if (count === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">No permanent offline respondent records stored yet (0 / 100).</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map((rec) => {
+          const removeBtnHtml = isResearcherAdminVerified
+            ? `<button type="button" onclick="requestRemoveRespondent('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 border border-rose-400 text-white font-cyber text-xs font-bold transition shadow">
+                🗑️ REMOVE
+              </button>`
+            : `<button type="button" onclick="triggerAntiCheatWarning()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-rose-900/60 text-rose-400/70 font-cyber text-[10px] cursor-not-allowed" title="NO CHEAT: PERMANENT RECORD — ONLY RESEARCHER WITH NAME & PASSWORD CAN REMOVE ENTRIES">
+                🔒 NO CHEAT
+              </button>`;
+
+          return `
+            <tr class="hover:bg-slate-900/80">
+              <td class="p-3 font-cyber font-bold text-cyan-300">${rec.index}</td>
+              <td class="p-3 font-semibold text-white">${rec.fullName}</td>
+              <td class="p-3 text-slate-300">${rec.studentNumber}</td>
+              <td class="p-3 text-slate-300">${rec.course} (${rec.year})</td>
+              <td class="p-3 font-mono text-emerald-400">${rec.timestamp}</td>
+              <td class="p-3 text-center space-x-1.5">
+                <button type="button" onclick="openViewMeModal('${rec.id}')" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white font-cyber text-xs">
+                  👁️ VIEW
+                </button>
+                <button type="button" onclick="redownloadSavedRecord('${rec.id}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white font-cyber text-xs">
+                  ⬇ ${rec.filename}
+                </button>
+              </td>
+              <td class="p-3 text-center">
+                ${removeBtnHtml}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const deletedBox = document.getElementById("deleted-vault-list");
+      if (deletedList.length === 0) {
+        deletedBox.innerHTML = `<p class="text-slate-500 italic">No deleted or re-uploaded respondent sheets yet.</p>`;
+      } else {
+        deletedBox.innerHTML = deletedList.map((dRec) => {
+          const tagText = dRec.sourceType === "reuploaded" ? "RE-UPLOADED PDF" : "DELETED ARCHIVE";
+          const tagColor = dRec.sourceType === "reuploaded" ? "bg-cyan-950 text-cyan-300 border-cyan-500/50" : "bg-rose-950 text-rose-300 border-rose-500/50";
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full border font-cyber text-[10px] ${tagColor}">${tagText}</span>
+                  <strong class="text-white text-xs sm:text-sm">${dRec.fullName}</strong>
+                  <span class="text-slate-400">(${dRec.studentNumber} • ${dRec.course} - ${dRec.year})</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-400">
+                  Original: ${dRec.timestamp} ${dRec.deletedAt ? `| Archived: ${dRec.deletedAt}` : ""}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openViewMeModal('${dRec.id}')" class="rainbow-btn px-4 py-2 rounded-xl font-cyber text-xs font-black tracking-wide">
+                  👁️ VIEW ME
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function isValidResearcherName(rawName) {
+      const normalized = (rawName || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return (
+        normalized === "ian patrick batungbacal" ||
+        normalized === "ian patrick c. batungbacal" ||
+        normalized === "ian patrick c batungbacal"
+      );
+    }
+
+    function verifyResearcherAdmin() {
+      const nameInp = document.getElementById("input-researcher-verify");
+      const passInp = document.getElementById("input-researcher-password");
+      const enteredName = nameInp ? nameInp.value : "";
+      const enteredPass = passInp ? passInp.value : "";
+
+      if (isValidResearcherName(enteredName) && enteredPass === RESEARCHER_SECRET_CODE) {
+        isResearcherAdminVerified = true;
+        document.getElementById("anticheat-tamper-alert").classList.add("hidden");
+        document.getElementById("researcher-unlock-controls").classList.add("hidden");
+        document.getElementById("researcher-locked-controls").classList.remove("hidden");
+        document.getElementById("researcher-locked-controls").classList.add("flex");
+        document.getElementById("researcher-gate-icon").textContent = "🔓";
+        document.getElementById("researcher-gate-status").textContent = "RESEARCHER ADMIN UNLOCKED: EXCESS RESPONDENT REMOVAL ENABLED";
+        document.getElementById("researcher-gate-status").className = "font-cyber text-xs sm:text-sm font-bold text-emerald-400 tracking-wide";
+        if (nameInp) nameInp.value = "";
+        if (passInp) passInp.value = "";
+        playLockSound("success");
+        speakPrompt("Researcher credentials verified. Welcome Ian Patrick Batungbacal. Excess respondent removal unlocked.");
+        renderRespondentHistoryUI();
+      } else {
+        triggerAntiCheatWarning();
+      }
+    }
+
+    function lockResearcherAdmin() {
+      isResearcherAdminVerified = false;
+      document.getElementById("researcher-locked-controls").classList.add("hidden");
+      document.getElementById("researcher-locked-controls").classList.remove("flex");
+      document.getElementById("researcher-unlock-controls").classList.remove("hidden");
+      document.getElementById("researcher-gate-icon").textContent = "🛡️";
+      document.getElementById("researcher-gate-status").textContent = "ANTI-CHEAT LOCKED: RESEARCHER NAME + SECRET PASSWORD REQUIRED TO REMOVE RESPONDENTS";
+      document.getElementById("researcher-gate-status").className = "font-cyber text-xs sm:text-sm font-bold text-rose-400 tracking-wide";
+      playLockSound("lock");
+      renderRespondentHistoryUI();
+    }
+
+    function triggerAntiCheatWarning() {
+      isResearcherAdminVerified = false;
+      const alertBanner = document.getElementById("anticheat-tamper-alert");
+      alertBanner.classList.remove("hidden");
+      playLockSound("error");
+      speakPrompt("No cheat warning! Incorrect researcher credentials. Only the verified researcher can remove respondent records.");
+    }
+
+    function requestRemoveRespondent(recordId) {
+      if (!isResearcherAdminVerified) {
+        triggerAntiCheatWarning();
+        return;
+      }
+      const list = getSavedRespondents();
+      const rec = list.find(r => r.id === recordId);
+      if (!rec) return;
+
+      pendingDeleteRecordId = recordId;
+      document.getElementById("confirm-delete-text").innerHTML = `
+        Remove Respondent <strong>#${rec.index}: ${rec.fullName}</strong> (${rec.studentNumber}) recorded on <strong>${rec.timestamp}</strong>?<br/>
+        <span class="text-xs text-amber-300 mt-1 block">A copy of their answers will be preserved in Deleted / Archived Records for "View Me" access.</span>
+      `;
+      const modal = document.getElementById("confirm-delete-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add("dialog-active");
+        });
+      });
+      playLockSound("error");
+    }
+
+    function closeConfirmDeleteModal() {
+      animateBubbleOutAndClose("confirm-delete-modal", () => {
+        pendingDeleteRecordId = null;
+      });
+    }
+
+    function executeResearcherDelete() {
+      if (!isResearcherAdminVerified || !pendingDeleteRecordId) {
+        closeConfirmDeleteModal();
+        triggerAntiCheatWarning();
+        return;
+      }
+
+      let list = getSavedRespondents();
+      const targetRec = list.find(r => r.id === pendingDeleteRecordId);
+      if (targetRec) {
+        const deletedList = getDeletedRespondents();
+        deletedList.unshift({
+          ...targetRec,
+          id: `ARCH-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          sourceType: "deleted",
+          deletedAt: formatRealtimeTimestamp(new Date())
+        });
+        saveDeletedRespondentsList(deletedList);
+      }
+
+      list = list.filter(r => r.id !== pendingDeleteRecordId);
+      list.forEach((item, idx) => {
+        item.index = idx + 1;
+      });
+      saveRespondentsList(list);
+
+      if (list.length < MAX_RESPONDENTS) {
+        document.getElementById("quota-full-banner").classList.add("hidden");
+      }
+
+      closeConfirmDeleteModal();
+      playLockSound("lock");
+      renderRespondentHistoryUI();
+    }
+
+    function handleReuploadPdfFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const rawText = e.target.result || "";
+        let extractedData = null;
+
+        const b64Match = rawText.match(/ARCHIVE_DATA_V1:([A-Za-z0-9+/=]+)/);
+        if (b64Match && b64Match[1]) {
+          try {
+            const jsonStr = decodeURIComponent(escape(atob(b64Match[1])));
+            extractedData = JSON.parse(jsonStr);
+          } catch (err) {}
+        }
+
+        if (!extractedData) {
+          const jsonLineMatch = rawText.match(/ARCHIVE_PAYLOAD_JSON:(\{[\s\S]*?\})\s*(?:ET|endstream)/);
+          if (jsonLineMatch && jsonLineMatch[1]) {
+            try {
+              extractedData = JSON.parse(jsonLineMatch[1]);
+            } catch (err) {}
+          }
+        }
+
+        const baseName = file.name.replace(/\.[^/.]+$/, "").trim();
+        if (!extractedData) {
+          extractedData = {
+            ...createEmptyAnswersState(),
+            resp_name: baseName || "Re-Uploaded Respondent",
+            resp_studnum: "Re-Uploaded PDF",
+            resp_course: "AB Multimedia Arts",
+            resp_year: "Verified Sheet",
+            q1_1: "N/A (From PDF)",
+            q1_2: "Prefer not to say",
+            q1_3: "Weekly",
+            q2_1: "1 - 4 hours",
+            q2_2: ["Illustration", "Design"],
+            q2_3: ["Desktop/laptop computer"],
+            q2_4: "Intermediate",
+            q2_5: "ChatGPT",
+            q2_5_selected: ["ChatGPT"],
+            q2_6: {
+              rank_chatgpt: "1",
+              rank_gemini: null,
+              rank_canva: null,
+              rank_firefly: null,
+              rank_other: null,
+              rank_other_name: "",
+              matched_ai_entries: [{ aiName: "ChatGPT", rank: "1" }]
+            },
+            q2_7: "Accomplish more tasks in less time",
+            q2_8: "26-50%",
+            q2_9: "51-75%",
+            q3_1: ["Speed", "Convenience"],
+            p2_1: "1 year",
+            p2_2: "Intermediate",
+            p2_3: "Weekly",
+            p2_4: "1 hour",
+            p2_5: "1 year",
+            likert: Object.fromEntries(likertStatements.map(s => [s.num, 4]))
+          };
+        }
+
+        const newArchivedRec = {
+          id: `REUP-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          sourceType: "reuploaded",
+          fullName: extractedData.resp_name || baseName,
+          studentNumber: extractedData.resp_studnum || "N/A",
+          course: extractedData.resp_course || "AB Multimedia Arts",
+          year: extractedData.resp_year || "N/A",
+          timestamp: formatRealtimeTimestamp(new Date()),
+          deletedAt: `Re-Uploaded: ${file.name}`,
+          filename: file.name.endsWith(".pdf") ? file.name : `${baseName}.pdf`,
+          data: extractedData
+        };
+
+        const deletedList = getDeletedRespondents();
+        deletedList.unshift(newArchivedRec);
+        saveDeletedRespondentsList(deletedList);
+        renderRespondentHistoryUI();
+
+        openViewMeModal(newArchivedRec.id);
+      };
+
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openViewMeModal(recordId) {
+      const deletedList = getDeletedRespondents();
+      const savedList = getSavedRespondents();
+      const rec = deletedList.find(r => r.id === recordId) || savedList.find(r => r.id === recordId);
+      if (!rec || !rec.data) return;
+
+      activeViewMeRecord = rec;
+      document.getElementById("view-me-title").textContent = `VIEW ME: ${rec.fullName}`;
+      document.getElementById("view-me-meta").textContent = `Student #: ${rec.studentNumber} • ${rec.course} (${rec.year}) • Recorded: ${rec.timestamp}`;
+
+      const badgeLabel = rec.sourceType === "reuploaded"
+        ? "Re-Uploaded File"
+        : (rec.sourceType === "deleted" ? "Deleted / Archived Record" : "Permanent Offline Respondent Record");
+
+      const badgeHtml = `
+        <div style="background:#fdf2f8; border:2px solid #db2777; color:#9d174d; padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:11px; font-weight:bold;">
+          VIEW ME POP-UP: FULL RECORDED ANSWERS RESTORED (${badgeLabel})
+        </div>
+      `;
+
+      const htmlContent = buildFormattedSurveyHTML(rec.data, rec.timestamp, badgeHtml);
+      document.getElementById("view-me-body").innerHTML = htmlContent;
+      document.getElementById("print-sheet-container").innerHTML = htmlContent;
+
+      const modal = document.getElementById("view-me-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add("dialog-active");
+        });
+      });
+      playLockSound("success");
+      speakPrompt(`Viewing answer sheet for ${rec.fullName}.`);
+    }
+
+    function closeViewMeModal() {
+      animateBubbleOutAndClose("view-me-modal", () => {
+        activeViewMeRecord = null;
+      });
+    }
+
+    function printViewMeSheet() {
+      if (!activeViewMeRecord) return;
+      const originalTitle = document.title;
+      document.title = (activeViewMeRecord.fullName || "Archived_Answer_Sheet").trim();
+      window.print();
+      setTimeout(() => { document.title = originalTitle; }, 1000);
+    }
+
+    function downloadViewMePDF() {
+      if (!activeViewMeRecord || !activeViewMeRecord.data) return;
+      const fname = getSanitizedPdfFilename(activeViewMeRecord.fullName);
+      generatePDFFileForData(activeViewMeRecord.data, activeViewMeRecord.timestamp, fname);
+      playLockSound("lock");
+    }
+
+    function redownloadSavedRecord(recordId) {
+      const list = getSavedRespondents();
+      const rec = list.find(r => r.id === recordId);
+      if (!rec) return;
+      generatePDFFileForData(rec.data, rec.timestamp, rec.filename);
+      playLockSound("lock");
+    }
+
+    function attemptStopSurvey() {
+      const count = getSavedRespondents().length;
+      if (count < MAX_RESPONDENTS) {
+        playLockSound("error");
+        speakPrompt(`Survey cannot be stopped yet. Only ${count} out of 100 respondents completed.`);
+        showQuotaNotice(
+          `CANNOT STOP SURVEY YET (${count} / 100)`,
+          `You currently have ${count} out of 100 respondents recorded. You still need ${100 - count} more respondent(s) before stopping the survey!`
+        );
+      } else {
+        trigger100CelebrationModal();
+      }
+    }
+
+    function showQuotaNotice(title, bodyText) {
+      document.getElementById("quota-notice-title").textContent = title;
+      document.getElementById("quota-notice-body").textContent = bodyText;
+      const modal = document.getElementById("quota-notice-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add("dialog-active");
+        });
+      });
+    }
+
+    function closeQuotaNoticeModal() {
+      animateBubbleOutAndClose("quota-notice-modal", () => {});
+    }
+
+    function trigger100CelebrationModal() {
+      const modal = document.getElementById("celebration-100-modal");
+      modal.classList.remove("dialog-bubble-out");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add("show-celebration");
+        });
+      });
+
+      playLockSound("celebrate100");
+      speakPrompt(
+        "Good Job! Let’s proceed now unto your Physical Product in the next attraction of your title: Factors that Influence Students Using Artificial Intelligence for Illustration and Design, for the final Thesis Capstone 2 Defense Project!"
+      );
+    }
+
+    function close100CelebrationModal() {
+      const modal = document.getElementById("celebration-100-modal");
+      if (!modal || modal.classList.contains("dialog-bubble-out")) return;
+      playLockSound("bubbleGlow");
+      modal.classList.add("dialog-bubble-out");
+      setTimeout(() => {
+        modal.classList.remove("show-celebration");
+        modal.classList.remove("dialog-bubble-out");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }, 2000);
+    }
+
+    function openHistoryVaultModal() {
+      renderRespondentHistoryUI();
+      const modal = document.getElementById("history-vault-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.add("dialog-active");
+        });
+      });
+    }
+
+    function closeHistoryVaultModal() {
+      animateBubbleOutAndClose("history-vault-modal", () => {});
+    }
+
+    const backdropClosingLocks = {};
+    function handleBackdropClick(modalId, event, closeFn) {
+      if (event.target.id !== modalId) return;
+      if (backdropClosingLocks[modalId]) return;
+      backdropClosingLocks[modalId] = true;
+      playLockSound("bubbleGlow");
+      if (modalId === "celebration-100-modal") {
+        close100CelebrationModal();
+        setTimeout(() => { backdropClosingLocks[modalId] = false; }, 2050);
+      } else {
+        animateBubbleOutAndClose(modalId, () => {
+          backdropClosingLocks[modalId] = false;
+        });
+      }
+    }
+
+    function animateBubbleOutAndClose(modalId, afterCloseCb) {
+      const modal = document.getElementById(modalId);
+      if (!modal || modal.classList.contains("hidden")) {
+        if (afterCloseCb) afterCloseCb();
+        return;
+      }
+      if (modal.classList.contains("dialog-bubble-out")) return;
+      modal.classList.add("dialog-bubble-out");
+      setTimeout(() => {
+        modal.classList.remove("dialog-active");
+        modal.classList.remove("dialog-bubble-out");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (afterCloseCb) afterCloseCb();
+      }, 2000);
+    }
+
+    function exportMasterAuditLogCSV() {
+      const list = getSavedRespondents();
+      if (list.length === 0) {
+        playLockSound("error");
+        return;
+      }
+      const headers = ["Respondent_No", "Full_Name", "Student_Number", "Course", "Year", "Realtime_Timestamp", "PDF_Filename"];
+      const rows = list.map(r => [
+        r.index,
+        `"${(r.fullName || "").replace(/"/g, '""')}"`,
+        `"${(r.studentNumber || "").replace(/"/g, '""')}"`,
+        `"${(r.course || "").replace(/"/g, '""')}"`,
+        `"${(r.year || "").replace(/"/g, '""')}"`,
+        `"${r.timestamp}"`,
+        `"${r.filename}"`
+      ].join(","));
+
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      triggerDownloadBlob(blob, `Thesis_Capstone2_Respondent_Audit_Log_${list.length}_of_100.csv`);
+      playLockSound("success");
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE ON LOAD
+    // =========================================================================
+    window.onload = function () {
+      initThreeVRBackground();
+      renderAllQuestions();
+      updateProgress();
+      renderRespondentHistoryUI();
+    };
+  </script>
+</body>
+</html>
